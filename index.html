@@ -141,7 +141,7 @@ async function boot(){
   venta:async(v,ops,sede,cajaId)=>{const cr=F.doc(db,"contadores",sede),vr=F.doc(F.collection(db,"ventas"));await F.runTransaction(db,async tx=>{const sn=await tx.get(cr),d=sn.exists()?sn.data():{};if(d.cajaId!=cajaId)throw new Error("La caja ya no está abierta. Recarga la página.");v.nro=(d.n||0)+1;tx.set(cr,{n:v.nro},{merge:true});tx.set(vr,v);ops.forEach(o=>tx.update(F.doc(db,o.c,o.id),mk(o)))});return vr.id},
   abrirCaja:async c=>{const cr=F.doc(db,"contadores",c.sede),ref=F.doc(F.collection(db,"cajas"));await F.runTransaction(db,async tx=>{const sn=await tx.get(cr);if(sn.exists()&&sn.data().cajaId)throw new Error("Ya hay una caja abierta en esta sede");tx.set(ref,c);tx.set(cr,{cajaId:ref.id},{merge:true})});return ref.id},
   cerrarCaja:async(id,sede,d)=>{await F.runTransaction(db,async tx=>{tx.update(F.doc(db,"cajas",id),d);tx.set(F.doc(db,"contadores",sede),{cajaId:""},{merge:true})})},
-  lote:async L=>{for(let i=0;i<L.length;i+=400){const b=F.writeBatch(db);L.slice(i,i+400).forEach(x=>b.set(F.doc(F.collection(db,x.c)),x.d));await b.commit()}}});
+  lote:async L=>{for(let i=0;i<L.length;i+=10){const b=F.writeBatch(db);L.slice(i,i+10).forEach(x=>b.set(F.doc(F.collection(db,x.c)),x.d));await b.commit()}}});
  LISTEN=c=>UNS.push(F.onSnapshot(F.collection(db,c),sn=>{S[c]=sn.docs.map(d=>({...d.data(),id:d.id}));if(c=="usuarios"&&U&&!sn.metadata.fromCache)acceso();render()},()=>{if(c=="usuarios"){ROL=null;ERR="Tu cuenta no tiene acceso. Habla con el administrador.";render(1)}}));
  AU.onAuthStateChanged(AUTH,u=>{U=u;if(!u){UNS.forEach(f=>f());UNS=[];started=rest=ensuring=false;COLS.forEach(c=>S[c]=[]);ROL=null;ERR=""}else if(!started){started=true;LISTEN("usuarios")}
   render(1)});render(1)}
@@ -198,6 +198,7 @@ async function cobrar(){const cj=CAJA(),k=calc(),total=k.total;let pagos;
  if(tipo=="Mesa"&&!mesa.trim())return toast("Indica el número de mesa");
  const uso=[],items=cart.map(c=>({...c,c:costoP(S.productos.find(x=>x.id==c.id))}));
  cart.forEach(c=>{const p=S.productos.find(x=>x.id==c.id);if((p.receta||[]).length)p.receta.forEach(r=>{const i=insu(r.n,p.sede);if(i)uso.push({c:"insumos",id:i.id,d:c.q*r.c/fac(i)})});else uso.push({c:"productos",id:p.id,d:c.q})});
+ const mu={};uso.forEach(u=>{const k=u.c+"|"+u.id;mu[k]=mu[k]?{...mu[k],d:mu[k].d+u.d}:{...u}});uso.length=0;Object.values(mu).forEach(u=>uso.push(u));
  const v={sede:SEDE,fecha:now(),dia:hoy(),hora:new Date().getHours(),mes:ym(new Date()),items,subtotal:k.sub,desc:k.desc,descMot:k.mot,cumple:k.cuUsed,total,pagos,pago:pagos.map(x=>x.m).join(" + "),cajaId:cj.id,vendedor:EMAIL(),clienteId:k.cl?k.cl.id:"",cliente:k.cl?k.cl.nombre:k.us?(k.us.nombre||k.us.email)+" (personal)":"Cliente general",tipo,mesa:tipo=="Mesa"?mesa.trim():"",nota:nota.trim(),estado:"Preparando",uso};
  const ops=uso.map(u=>({c:u.c,id:u.id,inc:{stock:-u.d}}));
  if(k.cl)ops.push({c:"clientes",id:k.cl.id,inc:{compras:1,gastado:total,puntos:Math.floor(total/10)},set:{ultima:hoy(),...(k.cuUsed?{cumpleUsado:new Date().getFullYear()}:{})}});
@@ -326,7 +327,7 @@ async function importarCatalogo(){const L=[];
  if(!L.length)return toast("El catálogo ya está cargado");
  const ni=L.filter(x=>x.c=="insumos").length,np=L.filter(x=>x.c=="productos").length;
  if(!confirm("Se cargarán "+ni+" insumos y "+np+" productos con receta en "+SEDES.join(" y ")+" (los que ya existen no se repiten). ¿Continuar?"))return;
- try{await D.lote(L);log("Importó catálogo",ni+" insumos, "+np+" productos");toast("Catálogo importado: "+ni+" insumos y "+np+" productos")}catch(x){toast("No se pudo importar: "+(x.message||x))}}
+ toast("Importando, espera unos segundos...");try{await D.lote(L);log("Importó catálogo",ni+" insumos, "+np+" productos");toast("Catálogo importado: "+ni+" insumos y "+np+" productos")}catch(x){toast("No se pudo importar: "+(x.message||x))}}
 
 boot();
 </script></body></html>
