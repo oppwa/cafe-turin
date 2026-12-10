@@ -170,7 +170,7 @@ const loginHTML=()=>{
 // ===== Vistas =====
 const VIEWS={};
 function alertas(){const a=[...SF(S.productos).filter(p=>p.stock<=p.min&&!(p.receta||[]).length).map(p=>p.nombre+(SEDE=="Todas"?" "+p.sede:"")+" ("+p.stock+")"),...SF(S.insumos).filter(i=>i.stock<=i.min).map(i=>i.nombre+(SEDE=="Todas"?" "+i.sede:"")+" ("+i.stock+" "+i.unidad+")")];const sr=ROL=="admin"?SF(S.productos).filter(p=>!(p.receta||[]).length).length:0;const cn=ROL=="admin"?S.clientes.filter(c=>c.nac&&+c.nac.slice(5,7)==new Date().getMonth()+1&&c.cumpleEnviado!=ym(new Date())).length:0;
- return (a.length?`<div class="warn">Stock bajo: ${E(a.join(", "))}</div>`:"")+(cn?`<div class="warn">${cn} cliente(s) cumplen años este mes y aún no reciben su promoción. <a href="#" onclick="V='cumple';render(1);return false">Enviar ahora</a></div>`:"")+(sr?`<div class="warn">${sr} producto(s) sin receta no se pueden vender. Edítalos en Productos y recetas.</div>`:"")}
+ return (a.length&&V=="insumos"?`<div class="warn">Stock bajo: ${E(a.join(", "))}</div>`:"")+(cn?`<div class="warn">${cn} cliente(s) cumplen años este mes y aún no reciben su promoción. <a href="#" onclick="V='cumple';render(1);return false">Enviar ahora</a></div>`:"")+(sr?`<div class="warn">${sr} producto(s) sin receta no se pueden vender. Edítalos en Productos y recetas.</div>`:"")}
 function render(f){const a=document.activeElement;if(!f&&a&&/INPUT|SELECT/.test(a.tagName)&&a.closest("#app"))return;
  const r=byId("root");if(!ROL){r.innerHTML=loginHTML();return}
  if(ROL!="admin")SEDE=DEMO?demoSede:(ME()?.sede||SEDES[0]);
