@@ -1,1386 +1,333 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hojas y Raíces: intercambio de esquejes</title>
-<meta name="description" content="Comunidad para aficionados a las plantas: guía de cuidados e intercambio de esquejes, ramas y raíces.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Café Turin</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --paper:#f2f5ef; --card:#fff; --ink:#1d2b24; --muted:#5f7167;
-  --leaf:#1f4d3a; --moss:#dce8d4; --bloom:#d63a78; --bloom-soft:#fbe0ea; --line:#d5ddd0;
-  --match:#2e9e5b; --match-soft:#d9f2e3; --maybe:#c98a00; --maybe-soft:#fdf3d6;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Figtree,system-ui,sans-serif}
-h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;letter-spacing:-.02em}
-h3{font-size:1.15rem;letter-spacing:-.01em}
-a{color:var(--leaf)}
-:focus-visible{outline:3px solid var(--bloom);outline-offset:2px}
-.muted{color:var(--muted)}
-
-header{position:sticky;top:0;z-index:1000;background:rgba(242,245,239,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.bar{max-width:1080px;margin:auto;padding:.6rem 1rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
-.brand{font:800 1.25rem 'Bricolage Grotesque',sans-serif;color:var(--leaf);text-decoration:none;margin-right:auto;letter-spacing:-.03em}
-nav{display:flex;gap:.2rem;flex-wrap:wrap}
-nav a{padding:.4rem .8rem;border-radius:99px;text-decoration:none;color:var(--ink);font-weight:500}
-nav a:hover{background:var(--moss)}
-nav a.on{background:var(--leaf);color:#fff}
-.badge{background:var(--bloom);color:#fff;border-radius:99px;font-size:.75rem;padding:.05rem .45rem;margin-left:.35rem}
-.badge.match{background:var(--match)}
-.me{display:flex;align-items:center;gap:.5rem}
-.me img{width:32px;height:32px;border-radius:50%;object-fit:cover}
-
-main{max-width:1080px;margin:auto;padding:1.5rem 1rem 4rem;min-height:70vh}
-footer{max-width:1080px;margin:auto;padding:1rem 1rem 2.5rem;color:var(--muted);font-size:.9rem}
-
-.btn{border:0;border-radius:99px;padding:.6rem 1.15rem;font:600 .95rem Figtree,sans-serif;cursor:pointer;background:var(--leaf);color:#fff}
-.btn:hover{filter:brightness(1.12)}
-.btn.bloom{background:var(--bloom)}
-.btn.match{background:var(--match)}
-.btn.soft{background:var(--moss);color:var(--leaf)}
-.btn.ghost{background:transparent;color:var(--muted);text-decoration:underline;padding:.3rem .5rem}
-.btn.danger{background:var(--bloom-soft);color:var(--bloom)}
-.btn.sm{padding:.35rem .85rem;font-size:.85rem}
-.btn.xs{padding:.2rem .5rem;font-size:.75rem}
-.btn:disabled{opacity:.5;cursor:default}
-
-.hero{padding:1.5rem 0 1.75rem;display:flex;gap:1.5rem;align-items:end;justify-content:space-between;flex-wrap:wrap;border-bottom:2px solid var(--leaf);margin-bottom:1.25rem}
-.hero h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;max-width:11em;margin:0}
-.hero p{max-width:30em;margin:.75rem 0 0;color:var(--muted)}
-.count{font:800 3rem/1 'Bricolage Grotesque',sans-serif;color:var(--bloom)}
-.count small{display:block;font:500 .95rem Figtree,sans-serif;color:var(--muted);margin-top:.25rem}
-
-.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem;align-items:center}
-input,select,textarea{font:inherit;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
-textarea{resize:vertical;min-height:80px}
-.toolbar input{flex:1;min-width:180px;width:auto}
-.toolbar select{width:auto}
-label{display:block;font-weight:600;font-size:.9rem;margin:.8rem 0 .25rem}
-small.hint{display:block;color:var(--muted);font-weight:400;margin-top:.2rem;font-size:.8rem}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;position:relative}
-.card .gal{position:relative;width:100%;aspect-ratio:4/3;background:var(--moss);overflow:hidden}
-.card .gal img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
-.card .gal .ph{width:100%;height:100%;display:grid;place-items:center;font-size:3rem}
-.card .gal .dots{position:absolute;bottom:.4rem;left:50%;transform:translateX(-50%);display:flex;gap:.25rem;z-index:2}
-.card .gal .dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6);cursor:pointer}
-.card .gal .dots span.on{background:#fff}
-.card .gal .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.35);color:#fff;border:0;width:26px;height:26px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font-size:.9rem;z-index:2}
-.card .gal .nav.prev{left:.4rem}
-.card .gal .nav.next{right:.4rem}
-.card .fav{position:absolute;top:.5rem;right:.5rem;border:0;background:rgba(255,255,255,.9);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:grid;place-items:center;color:var(--bloom);z-index:3}
-.card .fav.on{background:var(--bloom);color:#fff}
-.card .in{padding:.9rem;display:flex;flex-direction:column;gap:.45rem;flex:1}
-.card h3{margin:0}
-.card p{margin:0}
-.tags{display:flex;gap:.35rem;flex-wrap:wrap}
-.tag{font-size:.8rem;font-weight:600;padding:.1rem .55rem;border-radius:99px;background:var(--moss);color:var(--leaf)}
-.tag.reservada{background:#f8ecc9;color:#7a5a00}
-.tag.intercambiada,.tag.rechazada,.tag.cancelada{background:#e6e6e6;color:#555}
-.tag.pendiente{background:#f8ecc9;color:#7a5a00}
-.tag.aceptada,.tag.completada{background:var(--moss);color:var(--leaf)}
-.tag.verified{background:#e3f0ff;color:#1c5db8}
-.tag.match{background:var(--match-soft);color:var(--match)}
-.tag.maybe{background:var(--maybe-soft);color:var(--maybe)}
-.tag.edited{background:#eee;color:#777;font-weight:500}
-.who{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--muted)}
-.who img{width:24px;height:24px;border-radius:50%;object-fit:cover}
-.stars{color:#e0a800;font-size:.9rem;letter-spacing:1px}
-.acts{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:auto;padding-top:.5rem}
-
-.acc{display:grid;gap:.6rem}
-details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.2rem 1rem}
-summary{cursor:pointer;font:700 1.1rem 'Bricolage Grotesque',sans-serif;padding:.7rem 0;list-style:none;display:flex;justify-content:space-between}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'+';color:var(--bloom);font-size:1.4rem;line-height:1}
-details[open] summary::after{content:'−'}
-details .body{padding:0 0 .9rem;max-width:68ch}
-details ul{padding-left:1.2rem;margin:.4rem 0}
-.lead{max-width:60ch;color:var(--muted);margin:0 0 1.25rem}
-
-.section{margin-bottom:2rem}
-.empty{padding:2rem 1rem;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted);grid-column:1/-1}
-
-.prop .in{gap:.35rem}
-.modal-bg{position:fixed;inset:0;background:rgba(20,35,28,.55);display:grid;place-items:center;padding:1rem;z-index:2000;overflow:auto}
-.modal{background:#fff;border-radius:10px;padding:1.4rem;width:100%;max-width:520px;position:relative;max-height:92vh;overflow:auto}
-.modal .x{position:absolute;top:.5rem;right:.7rem;border:0;background:none;font-size:1.6rem;cursor:pointer;color:var(--muted)}
-.row{display:flex;gap:.5rem}
-.msgs{height:280px;overflow:auto;background:var(--paper);border-radius:8px;padding:.6rem;display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem}
-.msg{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.35rem .7rem;max-width:85%;align-self:flex-start;overflow-wrap:anywhere}
-.msg.me{align-self:flex-end;background:var(--moss);border-color:var(--moss)}
-.msg small{display:block;color:var(--muted);font-size:.75rem}
-#toast{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.65rem 1.1rem;border-radius:99px;z-index:3000;max-width:90vw;display:none}
-.profile-head{display:flex;gap:1rem;align-items:center;margin-bottom:1.25rem}
-.profile-head img{width:64px;height:64px;border-radius:50%;object-fit:cover}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-
-#map-wrap{margin:0 0 1.5rem;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-#map-wrap .map-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .9rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#map-wrap .map-head h2{margin:0;font-size:1.05rem}
-#map-wrap .map-head p{margin:0;font-size:.85rem;color:var(--muted)}
-#map{height:320px;width:100%;z-index:1}
-.radar-legend{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--muted)}
-.radar-dot{width:14px;height:14px;border-radius:50%;background:var(--bloom);opacity:.35;border:2px solid var(--bloom)}
-.distance-control{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted);flex-wrap:wrap}
-.distance-control input[type=range]{width:140px;padding:0}
-@media (max-width:600px){ #map{height:260px} }
-
-#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:4000;padding:1rem}
-#lightbox.on{display:grid}
-#lightbox img{max-width:92vw;max-height:86vh;border-radius:8px;object-fit:contain}
-#lightbox .x{position:absolute;top:1rem;right:1rem;background:none;border:0;color:#fff;font-size:2rem;cursor:pointer;z-index:2}
-#lightbox .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.15);color:#fff;border:0;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:1.6rem;z-index:2;display:grid;place-items:center}
-#lightbox .lb-nav:hover{background:rgba(255,255,255,.3)}
-#lightbox .lb-nav.prev{left:1rem}
-#lightbox .lb-nav.next{right:1rem}
-#lightbox .lb-dots{position:absolute;bottom:1.2rem;left:50%;transform:translateX(-50%);display:flex;gap:.5rem;z-index:2}
-#lightbox .lb-dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer}
-#lightbox .lb-dots span.on{background:#fff}
-#lightbox .lb-counter{position:absolute;top:1rem;left:1rem;color:#fff;font-size:.9rem;background:rgba(0,0,0,.4);padding:.2rem .6rem;border-radius:99px;z-index:2}
-
-.ach{display:flex;gap:.6rem;flex-wrap:wrap;margin:.5rem 0 1rem}
-.ach .item{display:flex;align-items:center;gap:.4rem;background:var(--moss);color:var(--leaf);border-radius:99px;padding:.25rem .7rem;font-size:.85rem;font-weight:600}
-.ach .item.off{background:#eee;color:#999}
-
-/* -------- MATCHES -------- */
-.match-card{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.8rem;position:relative}
-.match-card .side{display:flex;flex-direction:column;gap:.3rem;min-width:0}
-.match-card .side .gal{aspect-ratio:1/1;border-radius:8px}
-.match-card .side .gal img{border-radius:8px}
-.match-card .side h4{margin:0;font-size:.95rem;font-family:'Bricolage Grotesque',sans-serif}
-.match-card .side p{margin:0;font-size:.8rem;color:var(--muted)}
-.match-card .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--match);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:3px solid #fff}
-.match-card .score{position:absolute;top:.5rem;right:.5rem;font-size:.75rem;font-weight:700;padding:.15rem .5rem;border-radius:99px}
-.match-card .score.strong{background:var(--match-soft);color:var(--match)}
-.match-card .score.maybe{background:var(--maybe-soft);color:var(--maybe)}
-.match-card .full{grid-column:1/-1;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.2rem}
-@media (max-width:480px){ .match-card{grid-template-columns:1fr} .match-card .vs{display:none} }
-
-/* -------- GUÍA -------- */
-.guide-cat{margin-bottom:1.5rem}
-.guide-cat h3{font-size:1rem;color:var(--leaf);margin:.8rem 0 .4rem}
-.guide-cat .chips{display:flex;gap:.35rem;flex-wrap:wrap}
-.guide-cat .chips span{background:var(--moss);color:var(--leaf);border-radius:99px;padding:.15rem .6rem;font-size:.8rem;font-weight:500}
-</style>
-</head>
-<body>
-<header>
-  <div class="bar">
-    <a class="brand" href="#intercambios">Hojas y Raíces</a>
-    <nav id="nav" aria-label="Principal"></nav>
-    <div id="me" class="me"></div>
-  </div>
-</header>
-<main id="app"></main>
-<footer>
-  Intercambia en lugares públicos y no compartas datos privados. Revisa tus plantas nuevas durante dos semanas antes de ponerlas junto a las demás.
-</footer>
-<div id="modal"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<div id="lightbox" role="dialog" aria-modal="true" aria-label="Visor de fotos">
-  <button class="x" data-action="close-lightbox" aria-label="Cerrar">×</button>
-  <span class="lb-counter" id="lbCounter"></span>
-  <button class="lb-nav prev" data-action="lb-prev" aria-label="Anterior">‹</button>
-  <img alt="">
-  <button class="lb-nav next" data-action="lb-next" aria-label="Siguiente">›</button>
-  <div class="lb-dots" id="lbDots"></div>
-</div>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, setDoc, getDoc, updateDoc, deleteDoc, query, where, orderBy, onSnapshot, serverTimestamp, arrayUnion }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-/* ============ CONFIG FIREBASE ============ */
-const firebaseConfig = {
-  apiKey: "AIzaSyD6-ohGvcHlhJvxagn1JB2xTGpVemKZrrQ",
-  authDomain: "mallki-swap.firebaseapp.com",
-  projectId: "mallki-swap",
-  storageBucket: "mallki-swap.firebasestorage.app",
-  messagingSenderId: "962147148502",
-  appId: "1:962147148502:web:960426abb1c8e202df5f77"
-};
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-/* ========================================= */
-
-const TYPES = ['Esqueje','Rama','Raíz','Hijuelo','Semillas','Planta enraizada'];
-const OFFER_STATUS = { disponible:'Disponible', reservada:'Reservada', intercambiada:'Intercambiada' };
-const PROP_STATUS = { pendiente:'Pendiente', aceptada:'Aceptada', rechazada:'Rechazada', completada:'Completada', cancelada:'Cancelada' };
-const MAX_PHOTOS = 3;
-
-/* Catálogo inicial (se usa si la colección catalogs está vacía) */
-const SEED_PLANTS = [
-  // Fáciles
-  'Aloe vera','Anturio','Bambú de la suerte','Cinta','Costilla de Adán','Cheflera','Espatifilo','Maranta','Palmera de salón','Zamioculca',
-  // Con flor (interior)
-  'Amarilis','Begonia','Clivia','Gardenia','Guzmania','Hibisco','Kalanchoe','Orquídea','Rosal mini','Violeta africana',
-  // Hoja verde
-  'Alocasia','Ave del Paraíso','Calatea','Dieffenbaquia','Ficus','Fitonia','Kentia','Peperomia','Yuca de interior',
-  // Zonas oscuras
-  'Aecmea','Aglaonema','Drácena','Helecho culantrillo','Sansevieria','Soleirolia',
-  // Purifican aire
-  'Ficus','Helecho espada','Hiedra','Palmera enana','Poto','Tronco del Brasil',
-  // Crasas, cactus y suculentas
-  'Ágave atenuado','Árbol de Jade','Echeveria','Euforbia','Hawortia','Sedum',
-  // Exterior
-  'Aspidistra','Bambú dorado','Caléndula','Geranio','Palmito','Pensamiento','Rododendro',
-  'Buganvilla','Clemátides','Glicinia','Hiedra común','Jazmín chino','Madreselva','Parra virgen','Pasionaria','Tumbergia azul',
-  'Albahaca','Hinojo','Lavanda','Menta','Orégano','Romero','Salvia','Tomillo',
-  'Agapanto','Azalea','Clavelina','Hortensia','Peonía','Petunia','Prímula','Rosa',
-  'Anémona','Azucena','Dalia','Fresias','Gladiolo','Jacinto','Narciso','Tulipán',
-  'Jara común','Pitosporo','Aligustre','Brezo','Boj','Cotoneaster','Durillo','Enebro común','Espino de fuego','Fotinia',
-  'Abedul común','Arce japonés','Granado','Limonero','Magnolio','Olivo'
-];
-const SEED_MEET = ['Real Plaza Magisterio','Plaza Túpac Amaru','Plaza de Armas','Mall del Sur','Parque Kennedy','Óvalo Gutiérrez'];
-
-const state = {
-  user:null, profile:{}, offers:[], received:[], sent:[], ratings:[], favorites:new Set(),
-  route:'intercambios', q:'', type:'todos', maxDistance:0, myLoc:null, seenMatches:new Set(),
-  catalogs:{ plantTypes:[], meetPoints:[] }
-};
-let unsubs = [], chatUnsub = null, mapInstance = null;
-let lbPhotos = [], lbIdx = 0;
-
-/* ---------- utilidades ---------- */
-const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeImg = p => /^data:image\/(jpeg|png|webp);base64,/.test(p || '') ? p : '';
-const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
-const byDate = (a, b) => (b.createdAt?.seconds ?? 9e12) - (a.createdAt?.seconds ?? 9e12);
-const mapDocs = s => s.docs.map(d => ({ id:d.id, ...d.data() })).sort(byDate);
-const findProposal = id => [...state.received, ...state.sent].find(p => p.id === id);
-
-function normCatalog(s){
-  return String(s || '').trim().replace(/\s+/g,' ')
-    .replace(/\b\w/g, c => c.toUpperCase());
-}
-function addCatalogItem(kind, value){
-  const v = normCatalog(value);
-  if (!v || v.length < 2 || v.length > 60) return null;
-  const arr = state.catalogs[kind];
-  if (arr.some(x => normCatalog(x).toLowerCase() === v.toLowerCase())) return null; // ya existe
-  if (arr.length >= 300) return null; // límite
-  state.catalogs[kind] = [...arr, v].sort((a,b)=>a.localeCompare(b,'es'));
-  setDoc(doc(db,'catalogs', kind), { items: arrayUnion(v) }, { merge:true }).catch(()=>{});
-  return v;
-}
-
-let toastTimer;
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = 'none', 3800);
-}
-function openModal(html){
-  $('#modal').innerHTML = `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true">
-    <button class="x" data-action="close" aria-label="Cerrar">×</button>${html}</div></div>`;
-  $('#modal input, #modal textarea, #modal button.btn')?.focus();
-}
-function closeModal(){ chatUnsub?.(); chatUnsub = null; $('#modal').innerHTML = ''; }
-
-/* ---------- Lightbox ---------- */
-function openLightbox(photos, idx = 0){
-  const imgs = (photos||[]).map(safeImg).filter(Boolean);
-  if (!imgs.length) return;
-  lbPhotos = imgs; lbIdx = Math.max(0, Math.min(idx, imgs.length - 1));
-  renderLightbox();
-  $('#lightbox').classList.add('on');
-}
-function renderLightbox(){
-  const lb = $('#lightbox');
-  $('img', lb).src = lbPhotos[lbIdx];
-  $('#lbCounter').textContent = lbPhotos.length > 1 ? `${lbIdx+1} / ${lbPhotos.length}` : '';
-  const prev = $('.lb-nav.prev', lb), next = $('.lb-nav.next', lb);
-  prev.style.display = next.style.display = lbPhotos.length > 1 ? 'grid' : 'none';
-  $('#lbDots').innerHTML = lbPhotos.length > 1
-    ? lbPhotos.map((_,i)=>`<span class="${i===lbIdx?'on':''}" data-action="lb-dot" data-idx="${i}"></span>`).join('')
-    : '';
-}
-function closeLightbox(){ $('#lightbox').classList.remove('on'); lbPhotos = []; lbIdx = 0; }
-
-function fileToDataUrl(file, max = 900, quality = .75){
-  return new Promise((res, rej) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const r = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', quality));
-    };
-    img.onerror = () => rej(new Error('No se pudo leer la imagen'));
-    img.src = url;
-  });
-}
-async function filesToPhotos(files, max = MAX_PHOTOS){
-  const arr = Array.from(files || []).slice(0, max);
-  return Promise.all(arr.map(f => fileToDataUrl(f)));
-}
-
-/* ---------- MATCH ---------- */
-const STOPWORDS = new Set(['para','como','cualquier','algo','tipo','clase','tengo','quiero','busco','ofrezco','planta','plantas','esqueje','esquejes','rama','ramas','raiz','raices','hijuelo','hijuelos','semilla','semillas','enraizada','enraizadas']);
-
-function normalizeText(s){
-  return String(s || '').toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .replace(/[^a-z0-9\s]/g,' ')
-    .replace(/\s+/g,' ').trim();
-}
-function keywords(s){
-  return normalizeText(s).split(' ').filter(w => w.length >= 4 && !STOPWORDS.has(w));
-}
-function textOverlap(a, b){
-  const ka = new Set(keywords(a)), kb = new Set(keywords(b));
-  if (!ka.size || !kb.size) return 0;
-  let hits = 0;
-  for (const w of ka) if (kb.has(w)) hits++;
-  return hits;
-}
-function offerBlob(o){
-  return normalizeText(`${o.name} ${o.description || ''} ${o.type}`);
-}
-function scoreMatch(mine, other){
-  const reasons = [];
-  let score = 0;
-  const myWanted = mine.wanted || '';
-  const otherWanted = other.wanted || '';
-  const otherBlob = offerBlob(other);
-  const myBlob = offerBlob(mine);
-
-  if (myWanted){
-    const myWantedNorm = normalizeText(myWanted);
-    if (myWantedNorm.includes(normalizeText(other.name)) || myWantedNorm.includes(normalizeText(other.type))){
-      score += 35; reasons.push(`Buscas "${other.name}"`);
-    } else {
-      const ov = textOverlap(myWanted, otherBlob);
-      if (ov > 0){ score += Math.min(15 + ov * 5, 25); reasons.push(`Tu búsqueda encaja con "${other.name}"`); }
-    }
-  }
-  if (otherWanted){
-    const otherWantedNorm = normalizeText(otherWanted);
-    if (otherWantedNorm.includes(normalizeText(mine.name)) || otherWantedNorm.includes(normalizeText(mine.type))){
-      score += 35; reasons.push(`Busca "${mine.name}"`);
-    } else {
-      const ov = textOverlap(otherWanted, myBlob);
-      if (ov > 0){ score += Math.min(15 + ov * 5, 25); reasons.push(`Su búsqueda encaja con lo tuyo`); }
-    }
-  }
-  if (mine.type === other.type){ score += 10; reasons.push('Mismo tipo'); }
-  if (mine.city && other.city && normalizeText(mine.city) === normalizeText(other.city)){
-    score += 5; reasons.push('Misma ciudad');
-  }
-  return { score: Math.min(score, 100), reasons };
-}
-function computeMatches(){
-  if (!state.user) return [];
-  const mine = state.offers.filter(o => o.ownerId === state.user.uid && o.status !== 'intercambiada');
-  if (!mine.length) return [];
-  const others = state.offers.filter(o => o.ownerId !== state.user.uid && o.status === 'disponible');
-  const results = [];
-  const seen = new Set();
-  for (const m of mine){
-    for (const o of others){
-      const { score, reasons } = scoreMatch(m, o);
-      if (score < 30) continue;
-      const key = `${m.id}__${o.id}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      results.push({ myOffer: m, otherOffer: o, otherUserId: o.ownerId, otherUserName: o.ownerName, otherUserPhoto: o.ownerPhoto, score, reasons, strong: score >= 50 });
-    }
-  }
-  results.sort((a, b) => b.score - a.score || byDate(a.otherOffer, b.otherOffer));
-  return results;
-}
-function matchKey(m){ return `${m.myOffer.id}__${m.otherOffer.id}`; }
-function updateSeenMatches(){
-  if (!state.user) return;
-  const key = `hr_seen_${state.user.uid}`;
-  try { state.seenMatches = new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch(e){ state.seenMatches = new Set(); }
-}
-function saveSeenMatches(){
-  if (!state.user) return;
-  const key = `hr_seen_${state.user.uid}`;
-  localStorage.setItem(key, JSON.stringify([...state.seenMatches]));
-}
-function unreadMatchCount(){
-  return computeMatches().filter(m => !state.seenMatches.has(matchKey(m))).length;
-}
-
-/* ---------- Mapa Radar ---------- */
-const CITY_COORDS = {
-  'lima':[-12.0464,-77.0428],'callao':[-12.0566,-77.1181],'cusco':[-13.5319,-71.9675],
-  'arequipa':[-16.4090,-71.5375],'trujillo':[-8.1116,-79.0287],'chiclayo':[-6.7714,-79.8409],
-  'piura':[-5.1945,-80.6328],'iquitos':[-3.7491,-73.2538],'huancayo':[-12.0651,-75.2049],
-  'ayacucho':[-13.1588,-74.2232],'puno':[-15.8402,-70.0219],'tacna':[-18.0066,-70.2463],
-  'ica':[-14.0678,-75.7286],'huanuco':[-9.9306,-76.2422],'cajamarca':[-7.1638,-78.5003],
-  'tarapoto':[-6.4869,-76.3657],'pucallpa':[-8.3791,-74.5539],'chimbote':[-9.0853,-78.5783],
-  'juliaca':[-15.4997,-70.1328],'moquegua':[-17.1983,-70.9357],'abancay':[-13.6339,-72.8814],
-  'huaraz':[-9.5278,-77.5278],'tumbes':[-3.5565,-80.4271],'puerto maldonado':[-12.5931,-69.1891],
-  'chincha':[-13.4100,-76.1300],'pisco':[-13.7100,-76.2000],'sullana':[-4.9039,-80.6853],
-  'talara':[-4.5772,-81.2719],'moyobamba':[-6.0342,-76.9717],'tingo maria':[-9.2953,-75.9956],
-  'huancavelica':[-12.7867,-74.9758],'bogota':[4.7110,-74.0721],'medellin':[6.2442,-75.5812],
-  'cali':[3.4516,-76.5320],'quito':[-0.1807,-78.4678],'guayaquil':[-2.1709,-79.9224],
-  'cuenca':[-2.9005,-79.0045],'la paz':[-16.4897,-68.1193],'santa cruz':[-17.7833,-63.1821],
-  'cochabamba':[-17.3895,-66.1568],'santiago':[-33.4489,-70.6693],'valparaiso':[-33.0472,-71.6127],
-  'buenos aires':[-34.6037,-58.3816],'cordoba':[-31.4201,-64.1888],'rosario':[-32.9468,-60.6393],
-  'montevideo':[-34.9011,-56.1645],'asuncion':[-25.2637,-57.5759],'caracas':[10.4806,-66.9036],
-  'mexico':[19.4326,-99.1332],'cdmx':[19.4326,-99.1332],'guadalajara':[20.6597,-103.3496],
-  'monterrey':[25.6866,-100.3161],'puebla':[19.0414,-98.2063],'tijuana':[32.5149,-117.0382]
-};
-const normalizeCity = c => String(c||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
-function cityCoords(city){
-  const k = normalizeCity(city); if (!k) return null;
-  if (CITY_COORDS[k]) return CITY_COORDS[k];
-  for (const c of Object.keys(CITY_COORDS)) if (k.includes(c)) return CITY_COORDS[c];
-  return null;
-}
-function haversine(a, b){
-  const R = 6371;
-  const dLat = (b[0]-a[0])*Math.PI/180, dLng = (b[1]-a[1])*Math.PI/180;
-  const s = Math.sin(dLat/2)**2 + Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)**2;
-  return 2*R*Math.asin(Math.sqrt(s));
-}
-const GEO_CACHE = new Map();
-async function geocode(q){
-  const key = String(q || '').trim().toLowerCase();
-  if (!key) return null;
-  if (GEO_CACHE.has(key)) return GEO_CACHE.get(key);
-  try{
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`;
-    const r = await fetch(url, { headers:{ 'Accept':'application/json' } });
-    const data = await r.json();
-    const c = data[0] ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null;
-    GEO_CACHE.set(key, c);
-    return c;
-  } catch(e){ return null; }
-}
-async function initRadarMap(){
-  const el = document.getElementById('map'); if (!el || typeof L === 'undefined') return;
-  if (mapInstance){ mapInstance.remove(); mapInstance = null; }
-  mapInstance = L.map('map', { scrollWheelZoom:false }).setView([-9.19,-75.0152], 4);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:18
-  }).addTo(mapInstance);
-
-  const groups = new Map();
-  const available = state.offers.filter(o => o.status === 'disponible');
-  for (const o of available){
-    let coords = null, label = o.city || 'Zona con actividad';
-    if (o.meetPoint){
-      coords = await geocode(o.meetPoint + (o.city ? ', ' + o.city : ''));
-      label = o.meetPoint;
-    }
-    if (!coords && o.city) coords = cityCoords(o.city);
-    if (!coords) continue;
-    if (state.myLoc && state.maxDistance > 0){
-      if (haversine(state.myLoc, coords) > state.maxDistance) continue;
-    }
-    const key = `${coords[0].toFixed(3)},${coords[1].toFixed(3)}`;
-    if (!groups.has(key)) groups.set(key, { coords, label, items:[] });
-    groups.get(key).items.push(o);
-  }
-
-  const bounds = [];
-  groups.forEach(({coords, label, items}) => {
-    const radius = 3000 + Math.min(items.length, 6) * 800;
-    const intensity = Math.min(0.12 + items.length * 0.04, 0.35);
-    L.circle(coords, { color:'#d63a78', fillColor:'#d63a78', fillOpacity:intensity, weight:1.5, radius })
-      .bindPopup(`<b>${esc(label)}</b><br><span style="font-size:.9em">${items.length} ${items.length===1?'planta':'plantas'} disponible(s)</span><br><span style="font-size:.8em;color:#5f7167">Zona aproximada</span>`)
-      .addTo(mapInstance);
-    L.circleMarker(coords, { radius:4, color:'#d63a78', fillColor:'#d63a78', fillOpacity:.6, weight:1 }).addTo(mapInstance);
-    bounds.push(coords);
-  });
-
-  if (bounds.length) mapInstance.fitBounds(bounds, { padding:[30,30], maxZoom:9 });
-  else mapInstance.setView([-9.19,-75.0152], 5);
-}
-
-/* ---------- Logros ---------- */
-function computeAchievements(uid){
-  const done = [...state.received, ...state.sent].filter(p => p.status === 'completada' && (p.offerOwnerId === uid || p.proposerId === uid));
-  const offered = state.offers.filter(o => o.ownerId === uid).length;
-  const avg = avgRating();
-  return [
-    { id:'first',   label:'🌱 Primer esqueje', ok: offered >= 1 },
-    { id:'trader',  label:'🤝 Intercambiador',  ok: done.length >= 1 },
-    { id:'freq',    label:'⭐ Frecuente (5)',   ok: done.length >= 5 },
-    { id:'top',     label:'🏆 Bien valorado',   ok: avg >= 4.5 && state.ratings.length >= 3 },
-    { id:'guide',   label:'📖 Guía verde',      ok: offered >= 10 },
-    { id:'matcher', label:'💚 Buen match',      ok: (window.__lastMatchCount || 0) >= 3 },
-    { id:'verified',label:'✅ Verificado',      ok: isVerified() }
-  ];
-}
-function isVerified(){
-  if (!state.user) return false;
-  const done = [...state.received, ...state.sent].filter(p => p.status === 'completada').length;
-  return !!state.user.emailVerified && done >= 3;
-}
-function avgRating(){
-  if (!state.ratings.length) return 0;
-  return state.ratings.reduce((s,r)=>s+(r.stars||0),0)/state.ratings.length;
-}
-
-/* ---------- Catálogos ---------- */
-async function ensureCatalogs(){
-  // plantTypes
-  try {
-    const snap = await getDoc(doc(db,'catalogs','plantTypes'));
-    if (!snap.exists() || !Array.isArray(snap.data().items) || !snap.data().items.length){
-      await setDoc(doc(db,'catalogs','plantTypes'), { items: SEED_PLANTS }, { merge:true });
-      state.catalogs.plantTypes = SEED_PLANTS;
-    } else {
-      state.catalogs.plantTypes = snap.data().items;
-    }
-  } catch(e){ state.catalogs.plantTypes = SEED_PLANTS; }
-  // meetPoints
-  try {
-    const snap = await getDoc(doc(db,'catalogs','meetPoints'));
-    if (!snap.exists() || !Array.isArray(snap.data().items) || !snap.data().items.length){
-      await setDoc(doc(db,'catalogs','meetPoints'), { items: SEED_MEET }, { merge:true });
-      state.catalogs.meetPoints = SEED_MEET;
-    } else {
-      state.catalogs.meetPoints = snap.data().items;
-    }
-  } catch(e){ state.catalogs.meetPoints = SEED_MEET; }
-  // Suscribirse a cambios futuros
-  onSnapshot(doc(db,'catalogs','plantTypes'), s => {
-    if (s.exists() && Array.isArray(s.data().items)){ state.catalogs.plantTypes = s.data().items; refreshCatalogUI(); }
-  });
-  onSnapshot(doc(db,'catalogs','meetPoints'), s => {
-    if (s.exists() && Array.isArray(s.data().items)){ state.catalogs.meetPoints = s.data().items; refreshCatalogUI(); }
-  });
-}
-function refreshCatalogUI(){
-  document.querySelectorAll('datalist[data-catalog="plantTypes"]').forEach(dl => {
-    dl.innerHTML = state.catalogs.plantTypes.map(v => `<option value="${esc(v)}"></option>`).join('');
-  });
-  document.querySelectorAll('datalist[data-catalog="meetPoints"]').forEach(dl => {
-    dl.innerHTML = state.catalogs.meetPoints.map(v => `<option value="${esc(v)}"></option>`).join('');
-  });
-}
-
-/* ---------- Sesión ---------- */
-onAuthStateChanged(auth, async u => {
-  state.user = u;
-  unsubs.forEach(f => f()); unsubs = []; state.favorites = new Set(); state.ratings = [];
-  updateSeenMatches();
-  if (u){
-    setDoc(doc(db,'users',u.uid), { name:u.displayName || 'Anónimo', photo:u.photoURL || '', emailVerified: !!u.emailVerified }, { merge:true }).catch(()=>{});
-    unsubs.push(onSnapshot(doc(db,'users',u.uid), s => { state.profile = s.data() || {}; render(); }));
-    unsubs.push(onSnapshot(query(collection(db,'proposals'), where('offerOwnerId','==',u.uid)), s => { state.received = mapDocs(s); render(); }, console.error));
-    unsubs.push(onSnapshot(query(collection(db,'proposals'), where('proposerId','==',u.uid)), s => { state.sent = mapDocs(s); render(); }, console.error));
-    unsubs.push(onSnapshot(collection(db,'users',u.uid,'favorites'), s => {
-      state.favorites = new Set(s.docs.map(d => d.id)); fillGrid();
-    }));
-    unsubs.push(onSnapshot(query(collection(db,'ratings'), where('toUid','==',u.uid)), s => {
-      state.ratings = s.docs.map(d => d.data()); render();
-    }));
-  } else { state.profile = {}; state.received = []; state.sent = []; }
-  render();
-});
-
-async function login(provider){
-  try { await signInWithPopup(auth, provider); closeModal(); toast('Sesión iniciada'); }
-  catch (e){
-    if (e.code === 'auth/account-exists-with-different-credential') toast('Ese correo ya tiene cuenta con otro método. Entra con el que usaste antes.');
-    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') toast('No se pudo iniciar sesión: ' + e.code);
-  }
-}
-
-/* ---------- Ofertas ---------- */
-onSnapshot(collection(db,'offers'), s => {
-  state.offers = mapDocs(s);
-  window.__lastMatchCount = state.user ? computeMatches().length : 0;
-  render();
-  renderHeader();
-}, e => { console.error(e); toast('No se pudieron cargar las publicaciones.'); });
-
-/* ---------- Vistas ---------- */
-const GUIDE = [
-  // -------- Cuidados generales --------
-  { t:'Sustrato y macetas', h:`
-    <p>El sustrato es la base de todo. Debe drenar bien y permitir que las raíces respiren.</p>
-    <ul>
-      <li>Mezcla base para interior: tierra para macetas + perlita o arena gruesa (aprox. 70/30). Para suculentas, más perlita (50/50).</li>
-      <li>Toda maceta necesita agujeros de drenaje. Si no los tiene, úsala como cubremacetas.</li>
-      <li>Trasplanta cuando las raíces salgan por los agujeros o la planta deje de crecer, a una maceta 2 o 3 cm más ancha.</li>
-      <li>Renueva la capa superior del sustrato una vez al año.</li>
-    </ul>`},
-  { t:'Riego', h:`
-    <p>El exceso de agua mata más plantas que la falta. Antes de regar, mete un dedo 2 o 3 cm en el sustrato: si sale seco, riega; si sale húmedo, espera.</p>
-    <ul>
-      <li>Riega hasta que salga agua por los agujeros y vacía el plato después de unos minutos.</li>
-      <li>Suculentas y cactus: espera a que el sustrato esté seco por completo.</li>
-      <li>Helechos y calatheas: prefieren el sustrato apenas húmedo.</li>
-      <li>En época fría o con poca luz, la planta crece menos y necesita menos agua.</li>
-      <li>Usa agua a temperatura ambiente. Si es muy dura, déjala reposar un día.</li>
-    </ul>`},
-  { t:'Luz', h:`
-    <p>Casi todas las plantas de interior quieren luz brillante pero indirecta: cerca de una ventana, sin sol directo en las horas fuertes.</p>
-    <ul>
-      <li>Poca luz: tallos largos y pálidos, hojas pequeñas, crecimiento lento.</li>
-      <li>Demasiado sol: manchas marrones secas o hojas decoloradas.</li>
-      <li>Gira la maceta de vez en cuando para que crezca pareja.</li>
-      <li>Cactus y suculentas toleran más sol directo; helechos y calatheas prefieren sombra luminosa.</li>
-    </ul>`},
-  { t:'Abono y fertilización', h:`
-    <p>Abona solo durante la temporada de crecimiento (primavera y verano), con la mitad de la dosis del envase.</p>
-    <ul>
-      <li>Plantas de hoja verde: abono rico en nitrógeno.</li>
-      <li>Plantas con flor: abono rico en fósforo y potasio durante la floración.</li>
-      <li>Suculentas y cactus: muy poco abono, específico para ellos.</li>
-      <li>Nunca abones una planta enferma o recién trasplantada.</li>
-      <li>En invierno, la mayoría descansa: no abonar.</li>
-    </ul>`},
-  { t:'Poda y limpieza', h:`
-    <ul>
-      <li>Retira hojas secas o amarillas para evitar plagas y mejorar la ventilación.</li>
-      <li>Poda las ramas largas o desgarbadas justo encima de un nudo para estimular el crecimiento.</li>
-      <li>Limpia las hojas con un paño húmedo cada 2-3 semanas; así respiran y hacen mejor la fotosíntesis.</li>
-      <li>Usa tijeras limpias y afiladas; desinfecta entre planta y planta.</li>
-    </ul>`},
-  { t:'Trasplante', h:`
-    <ul>
-      <li>Mejor época: primavera, cuando la planta empieza a crecer.</li>
-      <li>Elige una maceta solo 2-3 cm más ancha que la anterior.</li>
-      <li>Riega antes de trasplantar y deja que el cepellón salga entero.</li>
-      <li>Suelta un poco las raíces exteriores, coloca en la maceta nueva con sustrato fresco y riega.</li>
-      <li>No abones hasta 2-3 semanas después.</li>
-    </ul>`},
-  { t:'Plagas y enfermedades', h:`
-    <ul>
-      <li><b>Hojas amarillas</b>: casi siempre exceso de riego; también falta de luz o nutrientes.</li>
-      <li><b>Puntas marrones</b>: aire seco, riego irregular o acumulación de sales.</li>
-      <li><b>Base del tallo negra y blanda</b>: pudrición de raíz. Saca la planta, corta lo podrido, trasplanta a sustrato nuevo.</li>
-      <li><b>Algodoncitos blancos</b>: cochinilla. Alcohol isopropílico con un algodón, repite cada semana.</li>
-      <li><b>Telarañas finas y puntitos</b>: ácaros. Lava las hojas, sube la humedad y usa jabón potásico.</li>
-      <li><b>Mosquitos pequeños en la tierra</b>: deja secar la capa superior y usa trampas amarillas.</li>
-    </ul>`},
-  { t:'Cómo hacer esquejes', h:`
-    <p>Un esqueje es un trozo de planta que, con las condiciones adecuadas, echa raíces y se convierte en una planta nueva.</p>
-    <ul>
-      <li><b>De tallo</b> (potos, monstera, filodendro): corta justo debajo de un nudo, 1 o 2 nudos.</li>
-      <li><b>De hoja</b> (suculentas, sansevieria, begonia): separa la hoja, deja cicatrizar 2 días y ponla sobre sustrato casi seco.</li>
-      <li><b>Hijuelos y divisiones</b> (cintas, áloe, calathea): separa plantitas con raíz al trasplantar.</li>
-      <li>Enraiza en agua o sustrato aireado, con luz indirecta. Tarda 2 a 6 semanas.</li>
-      <li>Pasa a tierra cuando las raíces midan 3 a 5 cm.</li>
-    </ul>`},
-  { t:'Antes y después de un intercambio', h:`
-    <ul>
-      <li>Intercambia solo plantas en buen estado y avisa si tiene plagas o problemas.</li>
-      <li>Evita especies protegidas por la ley o invasoras de tu zona.</li>
-      <li>Pon cualquier planta nueva en cuarentena 2 semanas, lejos de las demás.</li>
-      <li>Queda en un lugar público y a plena luz del día.</li>
-    </ul>`},
-  // -------- Por tipo de planta (del PDF de El Mueble) --------
-  { t:'🌿 Plantas de interior fáciles', h:`
-    <p>Ideales para empezar. Toleran olvidos de riego y poca luz.</p>
-    <p><b>Aloe vera · Anturio · Bambú de la suerte · Cinta · Costilla de Adán · Cheflera · Espatifilo · Maranta · Palmera de salón · Zamioculca</b></p>
-    <p><b>Con flor:</b> Amarilis · Begonia · Clivia · Gardenia · Guzmania · Hibisco · Kalanchoe · Orquídea · Rosal mini · Violeta africana</p>`},
-  { t:'🌿 Plantas de hoja verde', h:`
-    <p><b>Alocasia · Ave del Paraíso · Calatea · Dieffenbaquia · Ficus · Fitonia · Kentia · Peperomia · Yuca de interior</b></p>
-    <p>Suelen necesitar luz indirecta abundante y riego moderado. Limpia las hojas con un paño húmedo.</p>`},
-  { t:'🌿 Plantas para zonas oscuras', h:`
-    <p><b>Aecmea · Aglaonema · Drácena · Helecho culantrillo · Sansevieria · Soleirolia</b></p>
-    <p>Toleran poca luz, pero crecen más lentas y necesitan menos agua.</p>`},
-  { t:'🌿 Plantas que purifican el aire', h:`
-    <p><b>Ficus · Helecho espada · Hiedra · Palmera enana · Poto · Tronco del Brasil</b></p>
-    <p>Perfectas para dormitorios y oficinas. Riego moderado y limpieza de hojas.</p>`},
-  { t:'🌵 Crasas, cactus y suculentas', h:`
-    <p><b>Ágave atenuado · Árbol de Jade · Echeveria · Euforbia · Hawortia · Sedum</b></p>
-    <p>Sustrato muy drenante, riego escaso y mucha luz. El exceso de agua es su principal enemigo.</p>`},
-  { t:'🌳 Bonsáis', h:`
-    <p>Un bonsái es un árbol cultivado en maceta pequeña. Requiere riego frecuente (sustrato seco por fuera), abono específico y poda regular.</p>
-    <ul>
-      <li>Ficus, olmo, arce: los más fáciles para empezar.</li>
-      <li>Luz abundante pero sin sol fuerte en verano.</li>
-      <li>Poda de formación en primavera; poda de mantenimiento todo el año.</li>
-    </ul>`},
-  { t:'🌸 Plantas de exterior para terraza', h:`
-    <p><b>Aspidistra · Bambú dorado · Caléndula · Geranio · Palmito · Pensamiento · Rododendro</b></p>
-    <p>La mayoría necesitan sol directo o semisombra y riego regular en verano.</p>`},
-  { t:'🌿 Plantas trepadoras', h:`
-    <p><b>Buganvilla · Clemátides · Glicinia · Hiedra común · Jazmín chino · Madreselva · Parra virgen · Pasionaria · Tumbergia azul</b></p>
-    <p>Necesitan una estructura para trepar (pérgola, muro, celosía) y poda para controlar el crecimiento.</p>`},
-  { t:'🌱 Plantas aromáticas', h:`
-    <p><b>Albahaca · Hinojo · Lavanda · Menta · Orégano · Romero · Salvia · Tomillo</b></p>
-    <p>Sol directo y poco riego. Perfectas en macetas junto a la cocina. Podar flores para que duren más.</p>`},
-  { t:'🌺 Plantas de exterior con flor', h:`
-    <p><b>Agapanto · Azalea · Clavelina · Hortensia · Peonía · Petunia · Prímula · Rosa</b></p>
-    <p>Necesitan sol, riego regular y abono específico para flor durante la temporada.</p>`},
-  { t:'🌷 Plantas bulbosas', h:`
-    <p><b>Anémona · Azucena · Dalia · Fresias · Gladiolo · Jacinto · Narciso · Tulipán</b></p>
-    <p>Se plantan en otoño o primavera según la especie. Deja secar el follaje tras la floración para que el bulbo acumule energía.</p>`},
-  { t:'🌵 Plantas que necesitan poca agua', h:`
-    <p><b>Crasas y suculentas · Jara común · Pitosporo</b></p>
-    <p>Ideales para jardines de bajo mantenimiento. Riego profundo pero espaciado.</p>`},
-  { t:'🌳 Arbustos', h:`
-    <p><b>Aligustre · Brezo · Boj · Cotoneaster · Durillo · Enebro común · Espino de fuego · Fotinia</b></p>
-    <p>Se usan como setos o bordes. Poda en primavera para mantener la forma.</p>`},
-  { t:'🌳 Árboles para jardín', h:`
-    <p><b>Abedul común · Arce japonés · Granado · Limonero · Magnolio · Olivo</b></p>
-    <p>Necesitan espacio, pleno sol y riego regular los primeros años. Consulta el tamaño adulto antes de plantarlos.</p>`}
-];
-
-function renderHeader(){
-  const pend = state.received.filter(p => p.status === 'pendiente').length;
-  const unread = unreadMatchCount();
-  const link = (r, label, extra = '') => `<a href="#${r}" class="${state.route === r ? 'on' : ''}">${label}${extra}</a>`;
-  $('#nav').innerHTML = link('intercambios','Intercambios')
-    + (state.user ? link('matches','Matches', unread ? `<span class="badge match">${unread}</span>` : '') : '')
-    + link('guia','Guía de cuidados')
-    + (state.user ? link('propuestas','Propuestas', pend ? `<span class="badge">${pend}</span>` : '') + link('perfil','Mi perfil') : '');
-  const u = state.user;
-  $('#me').innerHTML = u
-    ? `<img src="${safeUrl(u.photoURL)}" referrerpolicy="no-referrer" alt=""><button class="btn ghost sm" data-action="logout">Salir</button>`
-    : `<button class="btn sm" data-action="open-login">Entrar</button>`;
-}
-
-function loginHtml(msg = 'Entra para publicar plantas y proponer intercambios.'){
-  return `<h2>Entrar</h2><p class="muted">${esc(msg)}</p>
-    <div style="display:grid;gap:.6rem;margin-top:1rem">
-      <button class="btn" data-action="login-google">Continuar con Google</button>
-      <button class="btn soft" data-action="login-github">Continuar con GitHub</button>
-    </div>`;
-}
-const needLogin = () => `<div class="empty">${loginHtml()}</div>`;
-
-function viewGuia(){
-  const general = GUIDE.slice(0, 9);   // cuidados + intercambio
-  const tipos = GUIDE.slice(9);        // por tipo de planta
-  return `<div class="section"><h1>Guía de cuidados</h1>
-    <p class="lead">Lo esencial para cuidar tus plantas y hacer esquejes, más una lista por tipo de planta (basada en "La gran guía de las plantas" de El Mueble).</p>
-    <h2 style="margin-top:1.5rem">Cuidados generales</h2>
-    <div class="acc">${general.map((g,i) => `<details ${i===0?'open':''}><summary>${g.t}</summary><div class="body">${g.h}</div></details>`).join('')}</div>
-    <h2 style="margin-top:2rem">Por tipo de planta</h2>
-    <div class="acc">${tipos.map(g => `<details><summary>${g.t}</summary><div class="body">${g.h}</div></details>`).join('')}</div>
-  </div>`;
-}
-
-function heroHtml(){
-  const n = state.offers.filter(o => o.status === 'disponible').length;
-  return `<div class="count">${n}<small>${n===1?'planta busca':'plantas buscan'} nuevo hogar</small></div>`;
-}
-function renderHero(){ const c = $('#heroCount'); if (c) c.innerHTML = heroHtml(); }
-
-function mapHtml(){
-  return `<div id="map-wrap">
-      <div class="map-head">
-        <div><h2>Radar de intercambios</h2><p>Zonas aproximadas. No mostramos ubicaciones exactas.</p></div>
-        <div class="radar-legend"><span class="radar-dot"></span> Zona con actividad</div>
-      </div>
-      <div id="map" aria-label="Mapa de zonas con plantas disponibles"></div>
-      <div style="padding:.6rem .9rem;border-top:1px solid var(--line)" class="distance-control">
-        <button class="btn soft sm" data-action="use-loc">📍 Usar mi ubicación</button>
-        <label style="margin:0">Distancia: <input type="range" id="distRange" min="0" max="200" step="10" value="${state.maxDistance}"> <span id="distVal">${state.maxDistance ? state.maxDistance+' km' : 'todas'}</span></label>
-      </div>
-    </div>`;
-}
-
-function viewOfertas(){
-  return `<section class="hero">
-      <div><h1>Cambia un esqueje por otro</h1>
-      <p>Publica lo que te sobra y propón a cambio algo de tu colección. Si aceptan, coordinan por chat.</p></div>
-      <div id="heroCount">${heroHtml()}</div>
-    </section>
-    ${mapHtml()}
-    <div class="toolbar">
-      <input id="q" type="search" placeholder="Busca por planta, ciudad o descripción" value="${esc(state.q)}" aria-label="Buscar">
-      <select id="ftype" aria-label="Tipo"><option value="todos">Todos los tipos</option>${TYPES.map(t => `<option ${state.type===t?'selected':''}>${t}</option>`).join('')}</select>
-      <button class="btn bloom" data-action="publish">Publicar una planta</button>
-    </div>
-    <div id="grid" class="grid"></div>`;
-}
-
-function matchCard(m){
-  const imgsA = (m.myOffer.photos||[]).map(safeImg).filter(Boolean);
-  const imgsB = (m.otherOffer.photos||[]).map(safeImg).filter(Boolean);
-  const a = imgsA[0] ? `<img src="${imgsA[0]}" alt="">` : `<div class="ph">🌱</div>`;
-  const b = imgsB[0] ? `<img src="${imgsB[0]}" alt="">` : `<div class="ph">🌿</div>`;
-  const cls = m.strong ? 'strong' : 'maybe';
-  return `<article class="match-card" data-key="${matchKey(m)}">
-    <div class="side">
-      <div class="gal">${a}</div>
-      <h4>${esc(m.myOffer.name)}</h4>
-      <p>Tú ofreces · ${esc(m.myOffer.type)}${m.myOffer.city? ' · '+esc(m.myOffer.city):''}</p>
-    </div>
-    <div class="vs">⇄</div>
-    <div class="side">
-      <div class="gal">${b}</div>
-      <h4>${esc(m.otherOffer.name)}</h4>
-      <p>${esc(m.otherUserName)}${m.otherOffer.city? ' · '+esc(m.otherOffer.city):''}</p>
-    </div>
-    <span class="score ${cls}">${m.score}% match</span>
-    <div class="full">
-      <span class="tag match">💚 ${m.reasons.slice(0,2).join(' · ')}</span>
-      <button class="btn sm" data-action="propose-match" data-my="${m.myOffer.id}" data-other="${m.otherOffer.id}">Proponer intercambio</button>
-      <button class="btn ghost sm" data-action="mark-match-seen" data-key="${matchKey(m)}">Visto</button>
-    </div>
-  </article>`;
-}
-
-function viewMatches(){
-  if (!state.user) return needLogin();
-  const mine = state.offers.filter(o => o.ownerId === state.user.uid && o.status !== 'intercambiada');
-  if (!mine.length){
-    return `<div class="section"><h1>Matches</h1>
-      <p class="lead">Publica al menos una planta para que podamos buscar coincidencias con lo que otros buscan.</p>
-      <button class="btn bloom" data-action="publish">Publicar una planta</button></div>`;
-  }
-  const matches = computeMatches();
-  const strong = matches.filter(m => m.strong);
-  const maybe = matches.filter(m => !m.strong);
-  window.__lastMatchCount = matches.length;
-  return `<div class="section">
-    <h1>Matches</h1>
-    <p class="lead">Personas que buscan lo que ofreces y ofrecen lo que buscas. Cuanto más alto el porcentaje, mejor encaje.</p>
-    ${matches.length ? '' : `<div class="empty">Aún no hay coincidencias. Prueba a describir mejor lo que buscas en tus publicaciones (ej. "busco suculentas, cactus, helechos").</div>`}
-    ${strong.length ? `<h2>💚 Matches fuertes (${strong.length})</h2><div class="grid" style="grid-template-columns:1fr">${strong.map(matchCard).join('')}</div>` : ''}
-    ${maybe.length ? `<h2 style="margin-top:1.5rem">🤔 Posibles matches (${maybe.length})</h2><div class="grid" style="grid-template-columns:1fr">${maybe.map(matchCard).join('')}</div>` : ''}
-  </div>`;
-}
-
-/* ---------- Galería ---------- */
-function galHtml(photos, name, id){
-  const imgs = (photos||[]).map(safeImg).filter(Boolean);
-  if (!imgs.length) return `<div class="gal"><div class="ph" aria-hidden="true">🌱</div></div>`;
-  const dataKey = esc(id);
-  return `<div class="gal" data-gal="${dataKey}">
-    <img src="${imgs[0]}" alt="${esc(name)}" loading="lazy" data-idx="0">
-    ${imgs.length>1 ? `<button type="button" class="nav prev" data-action="gal-prev" data-gal="${dataKey}" aria-label="Anterior">‹</button>
-      <button type="button" class="nav next" data-action="gal-next" data-gal="${dataKey}" aria-label="Siguiente">›</button>
-      <div class="dots">${imgs.map((_,i)=>`<span class="${i===0?'on':''}" data-action="gal-dot" data-gal="${dataKey}" data-idx="${i}"></span>`).join('')}</div>` : ''}
-  </div>`;
-}
-function galPhotos(id){
-  const o = state.offers.find(x=>x.id===id)
-         || [...state.received, ...state.sent].find(x=>x.id===id);
-  if (!o) return [];
-  return (o.photos||[]).map(safeImg).filter(Boolean);
-}
-
-function offerCard(o){
-  const mine = state.user?.uid === o.ownerId;
-  const fav = state.favorites.has(o.id);
-  let acts = '';
-  if (mine){
-    acts = (o.status !== 'intercambiada' ? `<button class="btn soft sm" data-action="offer-done" data-id="${o.id}">Marcar intercambiada</button>` : '') +
-           `<button class="btn sm" data-action="offer-edit" data-id="${o.id}">Editar</button>` +
-           `<button class="btn danger sm" data-action="offer-delete" data-id="${o.id}">Eliminar</button>`;
-  } else {
-    if (o.status === 'disponible'){
-      acts = `<button class="btn sm" data-action="propose" data-id="${o.id}">Proponer intercambio</button>` +
-             `<button class="btn ghost sm" data-action="report" data-id="${o.id}">Reportar</button>`;
-    } else if (o.status === 'reservada'){
-      acts = `<span class="tag reservada">Reservada: ya hay un intercambio en curso</span>` +
-             `<button class="btn ghost sm" data-action="report" data-id="${o.id}">Reportar</button>`;
-    } else {
-      acts = `<button class="btn ghost sm" data-action="report" data-id="${o.id}">Reportar</button>`;
-    }
-  }
-  return `<article class="card">
-    ${galHtml(o.photos, o.name, o.id)}
-    ${state.user ? `<button class="fav ${fav?'on':''}" data-action="fav" data-id="${o.id}" aria-label="Favorito">${fav?'♥':'♡'}</button>` : ''}
-    <div class="in">
-      <div class="tags">
-        <span class="tag">${esc(o.type)}</span>
-        <span class="tag ${esc(o.status)}">${OFFER_STATUS[o.status]||''}</span>
-        ${o.updatedAt ? '<span class="tag edited">Editada</span>' : ''}
-      </div>
-      <h3>${esc(o.name)}</h3>
-      ${o.description ? `<p>${esc(o.description)}</p>` : ''}
-      ${o.wanted ? `<p class="muted">Busca: ${esc(o.wanted)}</p>` : ''}
-      ${o.meetPoint ? `<p class="muted">📍 ${esc(o.meetPoint)}</p>` : ''}
-      <div class="who">${safeUrl(o.ownerPhoto)?`<img src="${safeUrl(o.ownerPhoto)}" referrerpolicy="no-referrer" alt="">`:''}<span>${esc(o.ownerName)}${o.city?', '+esc(o.city):''}</span></div>
-      <div class="acts">${acts}</div>
-    </div></article>`;
-}
-
-function fillGrid(){
-  const g = $('#grid'); if (!g) return;
-  const q = state.q.toLowerCase();
-  const list = state.offers.filter(o => o.status !== 'intercambiada' &&
-    (state.type==='todos' || o.type===state.type) &&
-    (!q || `${o.name} ${o.description} ${o.city} ${o.wanted} ${o.meetPoint||''}`.toLowerCase().includes(q)));
-  g.innerHTML = list.map(offerCard).join('') || `<div class="empty">Todavía no hay publicaciones con esos filtros.</div>`;
-}
-
-function proposalCard(p, role){
-  const recv = role === 'recv';
-  let acts = '';
-  if (recv && p.status === 'pendiente') acts = `<button class="btn sm" data-action="accept" data-id="${p.id}">Aceptar</button><button class="btn danger sm" data-action="reject" data-id="${p.id}">Rechazar</button>`;
-  if (p.status === 'aceptada'){
-    acts = `<button class="btn sm" data-action="chat" data-id="${p.id}">Abrir chat</button>` +
-      (recv ? `<button class="btn soft sm" data-action="complete" data-id="${p.id}">Marcar completado</button><button class="btn danger sm" data-action="cancel-accepted" data-id="${p.id}">No se concretó</button>` : '');
-  }
-  if (!recv && p.status === 'pendiente') acts = `<button class="btn danger sm" data-action="cancel-proposal" data-id="${p.id}">Retirar propuesta</button>`;
-  if (p.status === 'completada' && !p.ratedByMe) acts += `<button class="btn bloom sm" data-action="rate" data-id="${p.id}">Valorar</button>`;
-  return `<article class="card prop">
-    ${galHtml(p.photos, p.givenName, p.id)}
-    <div class="in">
-      <div class="tags"><span class="tag ${esc(p.status)}">${PROP_STATUS[p.status]||''}</span></div>
-      <h3>${recv ? `${esc(p.proposerName)} quiere tu ${esc(p.offerName)}` : `Tu propuesta por ${esc(p.offerName)} de ${esc(p.offerOwnerName)}`}</h3>
-      <p>Ofrece: <b>${esc(p.givenName)}</b> (${esc(p.givenType)})</p>
-      ${p.message?`<p class="muted">${esc(p.message)}</p>`:''}
-      <div class="acts">${acts}</div></div></article>`;
-}
-
-function viewPropuestas(){
-  if (!state.user) return needLogin();
-  const block = (title, list, role, empty) => `<div class="section"><h2>${title}</h2><div class="grid">${list.map(p => proposalCard(p, role)).join('') || `<div class="empty">${empty}</div>`}</div></div>`;
-  return block('Propuestas que recibiste', state.received, 'recv', 'Cuando alguien quiera una de tus plantas, aparecerá aquí.') +
-         block('Propuestas que enviaste', state.sent, 'sent', 'Elige una planta en Intercambios y propón algo a cambio.');
-}
-
-function viewPerfil(){
-  const u = state.user; if (!u) return needLogin();
-  const mine = state.offers.filter(o => o.ownerId === u.uid);
-  const ach = computeAchievements(u.uid);
-  const avg = avgRating();
-  return `<div class="profile-head">
-      <img src="${safeUrl(u.photoURL)}" referrerpolicy="no-referrer" alt="">
-      <div>
-        <h1 style="margin:0">${esc(u.displayName||'Mi perfil')} ${isVerified()?'<span class="tag verified">✅ Verificado</span>':''}</h1>
-        <p class="muted" style="margin:.2rem 0 0">${state.ratings.length ? `<span class="stars">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</span> ${avg.toFixed(1)} (${state.ratings.length})` : 'Aún sin valoraciones'}</p>
-      </div>
-    </div>
-    <div class="ach">${ach.map(a => `<span class="item ${a.ok?'':'off'}">${a.label}</span>`).join('')}</div>
-    <form data-form="profile" style="max-width:380px;margin-bottom:2rem">
-      <label for="pcity">Ciudad (se muestra en tus publicaciones)</label>
-      <input id="pcity" name="city" maxlength="60" value="${esc(state.profile.city||'')}" placeholder="Ej. Cusco">
-      <p><button class="btn">Guardar ciudad</button></p></form>
-    <h2>Mis publicaciones</h2>
-    <div class="grid">${mine.map(offerCard).join('') || '<div class="empty">Aún no publicaste ninguna planta.</div>'}</div>`;
-}
-
-function render(){
-  renderHeader();
-  const views = { guia:viewGuia, intercambios:viewOfertas, matches:viewMatches, propuestas:viewPropuestas, perfil:viewPerfil };
-  $('#app').innerHTML = (views[state.route] || viewOfertas)();
-  if (state.route === 'intercambios'){ fillGrid(); initRadarMap(); }
-  refreshCatalogUI();
-}
-function route(){
-  const r = location.hash.slice(1);
-  state.route = ['guia','intercambios','matches','propuestas','perfil'].includes(r) ? r : 'intercambios';
-  if (state.route === 'matches'){
-    computeMatches().forEach(m => state.seenMatches.add(matchKey(m)));
-    saveSeenMatches();
-  }
-  render(); window.scrollTo(0,0);
-}
-window.addEventListener('hashchange', route);
-
-/* ---------- Formularios ---------- */
-const offerFormHtml = (offer = null) => {
-  const editing = !!offer;
-  const photos = offer?.photos || [];
-  return `<h2>${editing ? 'Editar publicación' : 'Publicar una planta'}</h2>
-  <form data-form="offer" ${editing ? `data-edit="${offer.id}"` : ''}>
-    <label for="f-name">¿Qué ofreces?</label>
-    <input id="f-name" name="name" required minlength="2" maxlength="80" list="dl-plants" autocomplete="off"
-      value="${editing ? esc(offer.name) : ''}"
-      placeholder="Ej. Monstera, Poto, Suculenta...">
-    <datalist id="dl-plants" data-catalog="plantTypes"></datalist>
-    <small class="hint">Elige de la lista o escribe una nueva. Se añadirá al catálogo para futuras publicaciones.</small>
-
-    <label for="f-type">Tipo</label>
-    <select id="f-type" name="type">${TYPES.map(t =>
-      `<option ${editing && offer.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
-
-    <label for="f-desc">Descripción</label>
-    <textarea id="f-desc" name="description" maxlength="600"
-      placeholder="Tamaño, si ya tiene raíces, cuidados, estado de la planta madre">${editing ? esc(offer.description || '') : ''}</textarea>
-
-    <label for="f-wanted">¿Qué te gustaría recibir? (opcional, pero mejora los matches)</label>
-    <input id="f-wanted" name="wanted" maxlength="200" list="dl-plants" autocomplete="off"
-      value="${editing ? esc(offer.wanted || '') : ''}"
-      placeholder="Ej. Monstera, Suculenta, Poto...">
-    <small class="hint">Puedes escribir una o varias separadas por comas.</small>
-
-    <label for="f-meet">¿Dónde te gustaría intercambiar? (recomendado)</label>
-    <input id="f-meet" name="meetPoint" maxlength="120" list="dl-meet" autocomplete="off"
-      value="${editing ? esc(offer.meetPoint || '') : ''}"
-      placeholder="Ej. Real Plaza Magisterio, Plaza Túpac Amaru...">
-    <datalist id="dl-meet" data-catalog="meetPoints"></datalist>
-    <small class="hint">Elige un lugar de la lista o escribe uno nuevo. Recomendamos lugares públicos y concurridos.</small>
-
-    <label for="f-city">Ciudad (o usa tu ubicación actual)</label>
-    <div class="row">
-      <input id="f-city" name="city" maxlength="60"
-        value="${editing ? esc(offer.city || '') : esc(state.profile.city || '')}"
-        placeholder="Ej. Cusco">
-      <button type="button" class="btn soft sm" data-action="loc-fill">📍</button>
-    </div>
-
-    ${editing && photos.length ? `
-      <label>Fotos actuales</label>
-      <div id="f-existing" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.5rem">
-        ${photos.map((p, i) => `
-          <div data-idx="${i}" style="position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid var(--line)">
-            <img src="${safeImg(p)}" style="width:100%;height:100%;object-fit:cover" alt="">
-            <button type="button" data-action="remove-photo" data-idx="${i}"
-              style="position:absolute;top:-4px;right:-4px;background:var(--bloom);color:#fff;border:0;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:.8rem;line-height:1">×</button>
-          </div>`).join('')}
-      </div>
-      <input type="hidden" name="keepPhotos" value="${photos.join('|__|')}">` : ''}
-
-    <label for="f-photo">${editing ? 'Añadir fotos' : 'Fotos'} (máximo ${MAX_PHOTOS} en total)</label>
-    <input id="f-photo" name="photos" type="file" accept="image/*" multiple>
-    <small class="hint">La primera será la principal.${editing ? ' Puedes quitar fotos actuales con la ×.' : ''}</small>
-    <p style="margin-top:1.2rem"><button class="btn bloom">${editing ? 'Guardar cambios' : 'Publicar'}</button></p>
-  </form>`;
-};
-
-const proposeFormHtml = (o, myOffer) => `<h2>Proponer intercambio</h2>
-  <p class="muted">Quieres: <b>${esc(o.name)}</b> de ${esc(o.ownerName)}.${o.wanted?' Busca: '+esc(o.wanted)+'.':''}</p>
-  ${myOffer ? `<p class="muted">Sugerencia de match: ofreces <b>${esc(myOffer.name)}</b>.</p>` : ''}
-  <form data-form="proposal" data-offer="${o.id}">
-    <label for="p-name">¿Qué ofreces a cambio?</label>
-    <input id="p-name" name="givenName" required minlength="2" maxlength="80" list="dl-plants2" autocomplete="off"
-      value="${myOffer?esc(myOffer.name):''}" placeholder="Ej. Monstera, Poto...">
-    <datalist id="dl-plants2" data-catalog="plantTypes"></datalist>
-    <label for="p-type">Tipo</label>
-    <select id="p-type" name="givenType">${TYPES.map(t=>`<option ${myOffer&&myOffer.type===t?'selected':''}>${t}</option>`).join('')}</select>
-    <label for="p-msg">Mensaje (opcional)</label>
-    <textarea id="p-msg" name="message" maxlength="500">${myOffer?`Hola, vi que buscas algo parecido a mi ${esc(myOffer.name)}. ¿Te interesa un intercambio?`:''}</textarea>
-    <label for="p-photo">Fotos (hasta 2)</label>
-    <input id="p-photo" name="photos" type="file" accept="image/*" multiple>
-    <p style="margin-top:1.2rem"><button class="btn bloom">Enviar propuesta</button></p>
-  </form>`;
-
-const forms = {
-  async offer(f){
-    const d = new FormData(f), u = state.user;
-    const editId = f.dataset.edit || null;
-    const meetPoint = (d.get('meetPoint') || '').trim();
-    let city = (d.get('city') || '').trim();
-    if (!city && state.myLoc){
-      try{
-        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${state.myLoc[0]}&lon=${state.myLoc[1]}`);
-        const j = await r.json();
-        city = j.address?.city || j.address?.town || j.address?.village || '';
-      }catch(e){}
-    }
-    // Añadir al catálogo si es nuevo
-    addCatalogItem('plantTypes', d.get('name'));
-    if (d.get('wanted')) {
-      String(d.get('wanted')).split(',').forEach(w => addCatalogItem('plantTypes', w));
-    }
-    if (meetPoint) addCatalogItem('meetPoints', meetPoint);
-
-    const keepRaw = (d.get('keepPhotos') || '').trim();
-    const keep = keepRaw ? keepRaw.split('|__|').filter(Boolean) : [];
-    const newFiles = Array.from(f.elements.photos.files || []);
-    const room = Math.max(0, MAX_PHOTOS - keep.length);
-    const newPhotos = await filesToPhotos(newFiles.slice(0, room), room);
-    const photos = [...keep, ...newPhotos].slice(0, MAX_PHOTOS);
-
-    if (editId){
-      await updateDoc(doc(db, 'offers', editId), {
-        name: d.get('name').trim(),
-        type: d.get('type'),
-        description: (d.get('description') || '').trim(),
-        wanted: (d.get('wanted') || '').trim(),
-        meetPoint, city, photos,
-        updatedAt: serverTimestamp()
-      });
-      closeModal(); toast('Publicación actualizada');
-    } else {
-      await addDoc(collection(db, 'offers'), {
-        ownerId: u.uid, ownerName: u.displayName || 'Anónimo', ownerPhoto: u.photoURL || '',
-        name: d.get('name').trim(), type: d.get('type'),
-        description: (d.get('description') || '').trim(),
-        wanted: (d.get('wanted') || '').trim(),
-        meetPoint, city, photos,
-        status: 'disponible', createdAt: serverTimestamp()
-      });
-      if (city) setDoc(doc(db, 'users', u.uid), { city }, { merge: true }).catch(() => {});
-      closeModal(); toast('Publicado');
-    }
-  },
-  async proposal(f){
-    const d = new FormData(f), u = state.user;
-    const photos = await filesToPhotos(f.elements.photos.files, 2);
-    const offerId = f.dataset.offer;
-    let o;
-    try { const snap = await getDoc(doc(db,'offers',offerId)); o = snap.exists() ? { id: offerId, ...snap.data() } : null; }
-    catch(e){ return toast('No se pudo verificar la publicación.'); }
-    if (!o) return toast('Esa publicación ya no existe.');
-    if (o.status !== 'disponible') return toast('Esa planta ya no está disponible (reservada o intercambiada).');
-    if (o.ownerId === u.uid) return toast('No puedes proponerte un intercambio a ti mismo.');
-    addCatalogItem('plantTypes', d.get('givenName'));
-    await addDoc(collection(db,'proposals'), {
-      offerId: o.id, offerName: o.name, offerOwnerId: o.ownerId, offerOwnerName: o.ownerName,
-      proposerId: u.uid, proposerName: u.displayName||'Anónimo',
-      givenName: d.get('givenName').trim(), givenType: d.get('givenType'),
-      message: (d.get('message')||'').trim(), photos,
-      status: 'pendiente', createdAt: serverTimestamp()
-    });
-    closeModal(); toast('Propuesta enviada');
-  },
-  async profile(f){
-    await setDoc(doc(db,'users',state.user.uid), { city:new FormData(f).get('city').trim() }, { merge:true });
-    toast('Ciudad guardada');
-  },
-  async msg(f){
-    const text = new FormData(f).get('text').trim(); if (!text) return;
-    await addDoc(collection(db,'proposals',f.dataset.pid,'messages'), { uid:state.user.uid, name:state.user.displayName||'Anónimo', text, createdAt:serverTimestamp() });
-    f.reset();
-  },
-  async rating(f){
-    const d = new FormData(f);
-    const stars = parseInt(d.get('stars'),10);
-    const pid = f.dataset.pid;
-    const p = findProposal(pid); if (!p) return;
-    const toUid = p.offerOwnerId === state.user.uid ? p.proposerId : p.offerOwnerId;
-    await addDoc(collection(db,'ratings'), {
-      fromUid: state.user.uid, fromName: state.user.displayName || 'Anónimo',
-      toUid, proposalId: pid, stars, comment:(d.get('comment')||'').trim().slice(0,300),
-      createdAt: serverTimestamp()
-    });
-    await updateDoc(doc(db,'proposals',pid), { [`rated_${state.user.uid}`]: true });
-    closeModal(); toast('¡Gracias por valorar!');
-  }
-};
-
-function openChat(pid){
-  const p = findProposal(pid); if (!p) return;
-  const tips = [
-    'Quedad en un lugar público y a plena luz del día.',
-    'No compartas tu dirección exacta ni datos bancarios.',
-    'Revisa la planta antes de llevártela.'
-  ];
-  const tip = tips[Math.floor(Math.random()*tips.length)];
-  openModal(`<h2>Chat: ${esc(p.offerName)}</h2>
-    <div id="msgs" class="msgs" aria-live="polite"></div>
-    <form data-form="msg" data-pid="${pid}" class="row"><input name="text" maxlength="500" placeholder="Escribe un mensaje" required aria-label="Mensaje"><button class="btn">Enviar</button></form>
-    <p class="muted" style="font-size:.85rem">💡 ${tip}</p>`);
-  chatUnsub = onSnapshot(query(collection(db,'proposals',pid,'messages'), orderBy('createdAt')), s => {
-    const box = $('#msgs'); if (!box) return;
-    box.innerHTML = s.docs.map(x => { const m = x.data(); return `<div class="msg ${m.uid===state.user.uid?'me':''}"><small>${esc(m.name)}</small>${esc(m.text)}</div>`; }).join('') || '<p class="muted">Aún no hay mensajes.</p>';
-    box.scrollTop = box.scrollHeight;
-  }, e => toast('No se pudo abrir el chat: ' + e.code));
-}
-
-function openRating(pid){
-  const p = findProposal(pid); if (!p) return;
-  openModal(`<h2>Valorar intercambio</h2>
-    <form data-form="rating" data-pid="${pid}">
-      <label>Estrellas</label>
-      <select name="stars" required>${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5-n)} (${n})</option>`).join('')}</select>
-      <label>Comentario (opcional)</label>
-      <textarea name="comment" maxlength="300"></textarea>
-      <p><button class="btn bloom">Enviar valoración</button></p>
-    </form>`);
-}
-
-/* ---------- Acciones ---------- */
-const setProposal = (id, status) => updateDoc(doc(db,'proposals',id), { status, updatedAt:serverTimestamp() });
-const setOffer = (id, status) => updateDoc(doc(db,'offers',id), { status });
-
-const actions = {
-  'open-login': () => openModal(loginHtml()),
-  'login-google': () => login(new GoogleAuthProvider()),
-  'login-github': () => login(new GithubAuthProvider()),
-  logout: async () => { await signOut(auth); location.hash='intercambios'; toast('Sesión cerrada'); },
-  close: closeModal,
-  'close-lightbox': closeLightbox,
-  'lb-prev': () => { if (lbPhotos.length < 2) return; lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; renderLightbox(); },
-  'lb-next': () => { if (lbPhotos.length < 2) return; lbIdx = (lbIdx + 1) % lbPhotos.length; renderLightbox(); },
-  'lb-dot': (idx) => { lbIdx = parseInt(idx,10) || 0; renderLightbox(); },
-  publish: () => openModal(state.user ? offerFormHtml() : loginHtml()),
-  'offer-edit': id => {
-    const o = state.offers.find(x => x.id === id);
-    if (!o) return toast('No se encontró la publicación.');
-    if (o.ownerId !== state.user?.uid) return toast('Solo puedes editar tus publicaciones.');
-    openModal(offerFormHtml(o));
-  },
-  'remove-photo': (idx, btn) => {
-    const cont = btn.closest('div[data-idx]');
-    if (!cont) return;
-    cont.remove();
-    const wrap = btn.closest('form');
-    const keepInput = wrap?.querySelector('input[name="keepPhotos"]');
-    if (keepInput){
-      const remaining = [...wrap.querySelectorAll('#f-existing div[data-idx]')]
-        .map(d => d.querySelector('img').src)
-        .join('|__|');
-      keepInput.value = remaining;
-    }
-  },
-  propose: async id => {
-    if (!state.user) return openModal(loginHtml('Entra para proponer un intercambio.'));
-    let o;
-    try { const snap = await getDoc(doc(db,'offers',id)); o = snap.exists() ? { id, ...snap.data() } : null; }
-    catch(e){ return toast('No se pudo verificar la publicación.'); }
-    if (!o) return toast('Esa publicación ya no existe.');
-    if (o.status !== 'disponible') return toast('Esa planta ya no está disponible (reservada o intercambiada).');
-    if (state.sent.some(p => p.offerId === id && p.status === 'pendiente')) return toast('Ya tienes una propuesta pendiente para esta planta.');
-    openModal(proposeFormHtml(o));
-  },
-  'propose-match': async (myId, otherId) => {
-    if (!state.user) return openModal(loginHtml('Entra para proponer un intercambio.'));
-    let o, myOffer;
-    try {
-      const [snapO, snapM] = await Promise.all([getDoc(doc(db,'offers',otherId)), getDoc(doc(db,'offers',myId))]);
-      o = snapO.exists() ? { id: otherId, ...snapO.data() } : null;
-      myOffer = snapM.exists() ? { id: myId, ...snapM.data() } : null;
-    } catch(e){ return toast('No se pudo verificar las publicaciones.'); }
-    if (!o || !myOffer) return toast('Alguna de las publicaciones ya no existe.');
-    if (o.status !== 'disponible') return toast('Esa planta ya no está disponible.');
-    if (myOffer.status === 'intercambiada') return toast('Tu publicación ya no está disponible.');
-    if (state.sent.some(p => p.offerId === otherId && p.status === 'pendiente')) return toast('Ya tienes una propuesta pendiente con esa planta.');
-    openModal(proposeFormHtml(o, myOffer));
-  },
-  'mark-match-seen': key => { state.seenMatches.add(key); saveSeenMatches(); renderHeader(); toast('Marcado como visto'); },
-  'offer-done': id => setOffer(id, 'intercambiada'),
-  'offer-delete': async id => { if (confirm('¿Eliminar esta publicación?')) await deleteDoc(doc(db,'offers',id)); },
-  report: async id => {
-    if (!state.user) return openModal(loginHtml('Entra para reportar.'));
-    const reason = prompt('¿Qué problema tiene esta publicación?');
-    if (reason?.trim()){ await addDoc(collection(db,'reports'), { offerId:id, reporterId:state.user.uid, reason:reason.trim().slice(0,300), createdAt:serverTimestamp() }); toast('Gracias, revisaremos'); }
-  },
-  accept: async id => {
-    const p = findProposal(id), o = state.offers.find(x=>x.id===p.offerId);
-    if (!o || o.status !== 'disponible') return toast('Esa planta ya no está disponible.');
-    await setProposal(id,'aceptada'); await setOffer(p.offerId,'reservada'); toast('Aceptada. Coordina por el chat.');
-  },
-  reject: id => setProposal(id,'rechazada'),
-  complete: async id => {
-    const p = findProposal(id);
-    await setProposal(id,'completada'); await setOffer(p.offerId,'intercambiada');
-    toast('Intercambio completado. ¡Valora a la otra persona!');
-  },
-  'cancel-accepted': async id => { const p = findProposal(id); await setProposal(id,'cancelada'); await setOffer(p.offerId,'disponible'); },
-  'cancel-proposal': async id => { if (confirm('¿Retirar esta propuesta?')) await deleteDoc(doc(db,'proposals',id)); },
-  chat: openChat,
-  rate: openRating,
-  fav: async id => {
-    if (!state.user) return openModal(loginHtml('Entra para guardar favoritos.'));
-    const ref = doc(db,'users',state.user.uid,'favorites',id);
-    if (state.favorites.has(id)){ await deleteDoc(ref); toast('Quitado de favoritos'); }
-    else { await setDoc(ref, { createdAt: serverTimestamp() }); toast('Guardado en favoritos'); }
-  },
-  'gal-prev': (id, btn) => {
-    const gal = btn.closest('.gal'); const img = $('img', gal);
-    const imgs = galPhotos(id); if (imgs.length < 2) return;
-    const cur = parseInt(img.dataset.idx || '0', 10);
-    const nxt = (cur - 1 + imgs.length) % imgs.length;
-    img.src = imgs[nxt]; img.dataset.idx = nxt;
-    gal.querySelectorAll('.dots span').forEach((s,i)=>s.classList.toggle('on', i===nxt));
-  },
-  'gal-next': (id, btn) => {
-    const gal = btn.closest('.gal'); const img = $('img', gal);
-    const imgs = galPhotos(id); if (imgs.length < 2) return;
-    const cur = parseInt(img.dataset.idx || '0', 10);
-    const nxt = (cur + 1) % imgs.length;
-    img.src = imgs[nxt]; img.dataset.idx = nxt;
-    gal.querySelectorAll('.dots span').forEach((s,i)=>s.classList.toggle('on', i===nxt));
-  },
-  'gal-dot': (id, dot) => {
-    const gal = dot.closest('.gal'); const img = $('img', gal);
-    const imgs = galPhotos(id); const idx = parseInt(dot.dataset.idx, 10);
-    img.src = imgs[idx]; img.dataset.idx = idx;
-    gal.querySelectorAll('.dots span').forEach((s,i)=>s.classList.toggle('on', i===idx));
-  },
-  'use-loc': () => {
-    if (!navigator.geolocation) return toast('Tu navegador no soporta geolocalización.');
-    navigator.geolocation.getCurrentPosition(
-      pos => { state.myLoc = [pos.coords.latitude, pos.coords.longitude]; toast('Ubicación obtenida (solo para el radar)'); initRadarMap(); },
-      err => toast('No se pudo obtener la ubicación: ' + err.message),
-      { enableHighAccuracy:false, timeout:8000 }
-    );
-  },
-  'loc-fill': () => {
-    if (!navigator.geolocation) return toast('Tu navegador no soporta geolocalización.');
-    navigator.geolocation.getCurrentPosition(
-      async pos => {
-        state.myLoc = [pos.coords.latitude, pos.coords.longitude];
-        try{
-          const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${state.myLoc[0]}&lon=${state.myLoc[1]}`);
-          const j = await r.json();
-          const city = j.address?.city || j.address?.town || j.address?.village || '';
-          const inp = $('#f-city'); if (inp && city) inp.value = city;
-          toast('Ciudad rellenada');
-        }catch(e){ toast('No se pudo obtener la ciudad'); }
-      },
-      err => toast('No se pudo obtener la ubicación: ' + err.message),
-      { enableHighAccuracy:false, timeout:8000 }
-    );
-  }
-};
-
-/* ---------- Listeners globales ---------- */
-document.addEventListener('click', async e => {
-  if (e.target.classList?.contains('modal-bg')) return closeModal();
-
-  const b = e.target.closest('[data-action]');
-  if (b){
-    const id = b.dataset.id || b.dataset.my || b.dataset.key || b.dataset.idx;
-    try { await actions[b.dataset.action]?.(id, b); }
-    catch (err){ console.error(err); toast('No se pudo completar la acción: ' + (err.code || err.message)); }
-    return;
-  }
-
-  const img = e.target.closest('.card .gal img');
-  if (img){
-    const gal = img.closest('.gal');
-    const id = gal?.dataset.gal;
-    const photos = galPhotos(id);
-    const idx = parseInt(img.dataset.idx || '0', 10);
-    if (photos.length) return openLightbox(photos, idx);
-  }
-});
-document.addEventListener('submit', async e => {
-  const f = e.target.closest('form[data-form]'); if (!f) return;
-  e.preventDefault();
-  if (!state.user) return openModal(loginHtml());
-  const btn = f.querySelector('button.btn'); if (btn) btn.disabled = true;
-  try { await forms[f.dataset.form](f); }
-  catch (err){ console.error(err); toast('No se pudo guardar: ' + (err.code || err.message)); }
-  finally { if (btn) btn.disabled = false; }
-});
-document.addEventListener('input', e => {
-  if (e.target.id === 'q'){ state.q = e.target.value; fillGrid(); }
-  if (e.target.id === 'distRange'){
-    state.maxDistance = parseInt(e.target.value,10);
-    $('#distVal').textContent = state.maxDistance ? state.maxDistance+' km' : 'todas';
-    initRadarMap();
-  }
-});
-document.addEventListener('change', e => { if (e.target.id === 'ftype'){ state.type = e.target.value; fillGrid(); } });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ closeModal(); closeLightbox(); }
-  if ($('#lightbox').classList.contains('on')){
-    if (e.key === 'ArrowLeft') actions['lb-prev']();
-    if (e.key === 'ArrowRight') actions['lb-next']();
-  }
-});
-
-/* ---------- PWA básica ---------- */
-if ('serviceWorker' in navigator){
-  const sw = `self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.open('hr-v1').then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok&&e.request.url.startsWith(location.origin))c.put(e.request,res.clone());return res;}).catch(()=>r))));});`;
-  const blob = new Blob([sw], { type:'text/javascript' });
-  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
-}
-
-/* ---------- Arranque ---------- */
-ensureCatalogs();
-route();
-</script>
-</body>
-</html>
+:root{--p:#1f5b4a;--p2:#e4efeb;--bg:#eef0ee;--c:#fff;--t:#1d2623;--m:#6b7773;--w:#f3d98b;--e:#b3412f;--l:#d5dbd8}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--t)}
+h2,h3,.br{font-family:Georgia,serif}h2{margin:.4em 0}
+.app{display:flex;min-height:100vh}
+aside{width:230px;background:var(--p);color:#fff;display:flex;flex-direction:column;padding:16px 12px;position:sticky;top:0;height:100vh;flex-shrink:0}
+aside .br{font-size:1.3em;margin:0 6px 14px}
+aside select{background:#ffffff26;color:#fff;border:0;margin-bottom:14px}aside select option{color:#000}
+aside nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+aside nav button{display:flex;gap:10px;align-items:center;text-align:left;background:transparent;color:#ffffffd0;padding:10px 12px;border-radius:10px}
+aside nav button:hover{background:#ffffff1f}aside nav button.on{background:#fff;color:var(--p);font-weight:600}
+aside .me{font-size:12px;color:#ffffffb8;padding:10px 6px 0;border-top:1px solid #ffffff3a;word-break:break-all}aside .me a{color:#fff}
+.top,.scrim{display:none}
+main{flex:1;min-width:0;padding:18px;max-width:1100px}
+@media(max-width:800px){.app{display:block}.top{display:flex;align-items:center;gap:10px;background:var(--p);color:#fff;padding:8px 12px;position:sticky;top:0;z-index:5}.top button{background:transparent;font-size:20px;padding:4px 8px}
+aside{position:fixed;left:0;top:0;z-index:8;transform:translateX(-100%);transition:transform .2s}body.nav aside{transform:none}body.nav .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:7}main{padding:12px}}
+button{background:var(--p);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+button.g{background:var(--p2);color:var(--p)}button.s{padding:3px 8px;background:var(--p2);color:var(--p);margin:0 2px}button:disabled{opacity:.4}
+input,select{font:inherit;padding:9px;border:1px solid var(--l);border-radius:8px;width:100%;background:#fff}
+label{display:block;margin:8px 0;color:var(--m)}
+.m{color:var(--m)}.low{color:var(--e);font-weight:700}
+.warn{background:var(--w);padding:9px 12px;border-radius:8px;margin-bottom:12px}
+.pos{display:grid;grid-template-columns:1fr 320px;gap:14px}@media(max-width:800px){.pos{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.card:active{background:var(--p2)}.card.off{opacity:.4;pointer-events:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{background:var(--c);color:var(--t);border:1px solid var(--l)}.chip.on{background:var(--p);color:#fff}
+.cart,.box{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:12px;align-self:start}
+.ln{display:flex;justify-content:space-between;gap:8px;padding:4px 0;align-items:center}
+.tot{display:flex;justify-content:space-between;font-size:1.3em;margin:10px 0}.cart select{margin:4px 0}
+.tw{overflow-x:auto;background:var(--c);border:1px solid var(--l);border-radius:12px}table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--l);white-space:nowrap}th{color:var(--m);font-weight:600}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.kp div{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:10px}.kp b{display:block;font-size:1.4em}
+.bars{display:flex;gap:8px;align-items:flex-end;height:140px;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px}.bars i{display:block;width:70%;background:var(--p);border-radius:4px 4px 0 0;min-height:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.ov{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:14px;z-index:9;overflow:auto}
+.mod{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:380px}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.tk{font-size:13px}.c{text-align:center}hr{border:0;border-top:1px dashed var(--m)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--t);color:#fff;padding:9px 16px;border-radius:20px;z-index:99}
+.lg{max-width:340px;margin:12vh auto;padding:16px}
+@media print{body:not(.printrep)>*:not(.ov){display:none!important}.printrep aside,.printrep .top,.printrep .noprint{display:none!important}.printrep .app{display:block}.noprint{display:none}.ov{position:static;background:none;padding:0}.mod{max-width:80mm}}
+
+:root{--p:#1e3932;--p2:#e4ede8;--a:#006241;--bg:#f2efe9;--t:#1f2a27;--m:#6f7a75;--l:#e2ddd2;--sh:0 2px 10px #1e39321f}
+body{font-family:Inter,system-ui,sans-serif}h2,h3,.br{font-family:"Playfair Display",Georgia,serif}
+button{background:var(--a);border-radius:10px;font-weight:600}button.g,button.s{background:var(--p2);color:var(--p)}.chip{border-radius:20px;background:#fff;color:var(--t)}.chip.on{background:var(--a);color:#fff}
+aside nav button.on{background:var(--bg);color:var(--p)}
+.cart,.box,.tw,.kp div,.bars{border:0;box-shadow:var(--sh);border-radius:16px}.cart input{margin:4px 0}
+.card{border:0;border-radius:16px;box-shadow:var(--sh);padding:0;overflow:hidden;gap:0}
+.card .im{height:84px;background:var(--p2);display:flex;align-items:center;justify-content:center;font-size:34px}
+.card .tx{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.est{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;background:var(--p2);color:var(--p)}
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.kb>div{background:#ffffff80;border-radius:16px;padding:10px}
+.tick{background:#fff;border-radius:12px;padding:10px;margin:8px 0;box-shadow:var(--sh)}
+@media(max-width:800px){.cart{position:fixed;left:0;right:0;bottom:0;z-index:6;border-radius:16px 16px 0 0;max-height:75vh;overflow:auto;transform:translateY(calc(100% - 62px));transition:transform .2s}body.cartopen .cart{transform:none}.pos{padding-bottom:70px}}
+</style></head><body><div id="root"></div>
+<script>
+// ===== CONFIGURACIÓN =====
+// Pega aquí tu firebaseConfig (Consola Firebase > Configuración del proyecto > Tus apps > Web).
+// Habilita Authentication (correo/contraseña) y Firestore. Mientras diga "TU_", funciona en modo demo local.
+const CFG={apiKey:"AIzaSyBKL-mTLGOyrrFB201ZVOG38YPAOqnP_ss",authDomain:"cafe-turin.firebaseapp.com",projectId:"cafe-turin",appId:"1:965080437526:web:986fccb30d9ab730b6f637"};
+const NEG="Café Turin";
+const SEDES=["Larapa","Centro"]; // Nombres de tus dos locales
+const ADMIN_INICIAL="olger140@gmail.com"; // Tu Gmail: con él entras la primera vez como administrador
+// =========================
+const DEMO=CFG.apiKey.startsWith("TU_"),G="https://www.gstatic.com/firebasejs/10.12.2/";
+const COLS=["productos","insumos","clientes","ventas","mermas","cajas","movs","usuarios","config","bitacora","categorias"];
+const S={};COLS.forEach(c=>S[c]=[]);
+const ICON={inicio:"🏠",vender:"🛒",pedidos:"🧾",caja:"💵",categorias:"🏷",insumos:"📦",productos:"☕",clientes:"👥",cumple:"🎂",reportes:"📊",auditoria:"🛡",usuarios:"🔑"};
+const NAMES={inicio:"Inicio",vender:"Vender",pedidos:"Pedidos",caja:"Caja",categorias:"Categorías",insumos:"Insumos y mermas",productos:"Productos y recetas",clientes:"Clientes",cumple:"Cumpleaños",reportes:"Reportes",auditoria:"Auditoría",usuarios:"Usuarios"};
+const PERM={admin:Object.keys(NAMES),cajero:["inicio","vender","pedidos","caja","clientes"]},rolDe=r=>r=="admin"?"admin":"cajero";
+const L=(a,f)=>a.map(f).join(""),M=n=>"S/ "+(+n||0).toFixed(2),SM=(a,k="monto")=>a.reduce((s,x)=>s+(+x[k]||0),0);
+const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ym=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),now=()=>new Date().toISOString(),byId=i=>document.getElementById(i);
+let V="inicio",cat="",cart=[],selCli="",selPago="Efectivo",mesSel=ym(new Date()),ROL=null,U=null,SEDE=SEDES[0],demoSede=SEDES[0],D,AUTH,AU,FA,PICK=null,ERR="",modo="n",h1m="Efectivo",h2m="Yape",h1v=0,tipo="Mostrador",mesa="",nota="",UNS=[],LISTEN,rest=false,started=false,ensuring=false;
+const ME=()=>S.usuarios.find(x=>x.email==(U?.email||"").toLowerCase());
+const EMAIL=()=>DEMO?"demo-"+ROL:U?.email||"";
+const SF=a=>SEDE=="Todas"?a:a.filter(x=>x.sede==SEDE);
+const VOK=()=>SF(S.ventas).filter(v=>!v.anulada),CAJA=()=>SEDE=="Todas"?null:S.cajas.find(c=>c.estado=="abierta"&&c.sede==SEDE);
+const sedeF=()=>({k:"sede",l:"Sede",o:[...SEDES,"Ambas"],v:SEDE=="Todas"?"Ambas":SEDE});
+const addS=(c,d)=>d.sede=="Ambas"?SEDES.forEach(s=>D.add(c,{...d,sede:s})):D.add(c,d);
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function form(t,fs,cb){const m=document.createElement("div");m.className="ov";
+m.innerHTML=`<form class="mod"><h3>${t}</h3>${L(fs,f=>`<label>${f.l}${f.o?`<select name="${f.k}">${L(f.o,o=>`<option ${o==f.v?"selected":""}>${o}</option>`)}</select>`:`<input name="${f.k}" type="${f.t||"text"}" step="any" value="${E(f.v)}" ${f.r===0?"":"required"} ${f.p?`pattern="${f.p}"`:""}>`}</label>`)}<div class="row"><button type="button" class="g" onclick="this.closest('.ov').remove()">Cancelar</button><button>Guardar</button></div></form>`;
+m.querySelector("form").onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));fs.forEach(f=>{if(f.t=="number")d[f.k]=+d[f.k]});cb(d);m.remove()};document.body.appendChild(m)}
+const tbl=(h,r)=>`<div class="tw"><table><tr>${L(h,x=>`<th>${x}</th>`)}</tr>${L(r,x=>`<tr>${L(x,c=>`<td>${c}</td>`)}</tr>`)||`<tr><td colspan=${h.length} class="m">Sin registros todavía. Usa el botón Nuevo para agregar.</td></tr>`}</table></div>`;
+const del=(c,id)=>{if(c=="insumos"){const i=S.insumos.find(x=>x.id==id);if(S.productos.some(p=>p.sede==i.sede&&(p.receta||[]).some(r=>r.n==i.nombre)))return toast("Este insumo está en una receta; quítalo de la receta primero")}return confirm("¿Eliminar este registro?")&&(log("Eliminó registro",c+" "+id),D.del(c,id))};
+const acts=(c,f,id)=>`<button class="s" onclick="${f}('${id}')">Editar</button><button class="s" onclick="del('${c}','${id}')">Borrar</button>`;
+
+// ===== Pagos, descuentos y cumpleaños =====
+const MET=["Efectivo","Yape","Tarjeta"],PG=v=>v.pagos||[{m:v.pago,monto:v.total}];
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","setiembre","octubre","noviembre","diciembre"];
+let mesCu=new Date().getMonth()+1;
+const CFGC=()=>S.config.find(x=>x.id=="cumple")||{};
+const cumpleOk=c=>c.nac&&+c.nac.slice(5,7)==new Date().getMonth()+1&&c.cumpleUsado!=new Date().getFullYear();
+const tel=n=>{const d=String(n||"").replace(/\D/g,"");return d.length==9?"51"+d:d};
+const MSGDEF="Hola {nombre}, en {cafe} celebramos tu cumpleaños con {pct}% de descuento en nuestros productos. {extra}Muestra tu DNI en caja. ¡Te esperamos!";
+function msgCumple(c){const f=CFGC(),ex=(f.gratis?"Gratis: "+f.gratis+". ":"")+(f.combo?"Combo: "+f.combo+". ":"");return (f.mensaje||MSGDEF).replaceAll("{nombre}",c?(c.nombres||c.nombre):"amigo(a)").replaceAll("{cafe}",NEG).replaceAll("{pct}",f.pct??50).replaceAll("{extra}",ex)}
+function calc(){const sub=cart.reduce((s,c)=>s+c.p*c.q,0),t=selCli.slice(0,1),id=selCli.slice(2),cl=t=="c"?S.clientes.find(x=>x.id==id):null,us=t=="u"?S.usuarios.find(x=>x.id==id):null;
+ let pct=0,mot="",fr=0,cuUsed=false;
+ if(cl){pct=+cl.desc||0;if(pct)mot="Cliente "+pct+"%";
+  if(cumpleOk(cl)){const f=CFGC(),cp=+(f.pct??50),g=(f.gratis||"").toLowerCase().split(",").map(x=>x.trim()).filter(Boolean);
+   if(cp>pct){pct=cp;mot="Cumpleaños "+cp+"%";cuUsed=cp>0}
+   fr=cart.filter(c=>g.includes(c.n.toLowerCase())).reduce((s,c)=>s+c.p,0);if(fr){mot+=(mot?" + ":"Cumpleaños: ")+"1 gratis";cuUsed=true}}}
+ if(us){pct=+us.descuento||0;mot=pct?"Personal "+pct+"%":""}
+ const desc=Math.min(sub,fr+(sub-fr)*pct/100);return {sub,pct,desc,total:sub-desc,mot,cl,us,cuUsed}}
+function hib(n){const t=calc().total,a=byId("h1"),b=byId("h2");if(n==1)b.value=Math.max(0,t-(+a.value||0)).toFixed(2);else a.value=Math.max(0,t-(+b.value||0)).toFixed(2);h1v=+a.value||0}
+
+const hoy=()=>{const d=new Date();return ym(d)+"-"+String(d.getDate()).padStart(2,"0")};
+const fac=i=>["kg","L","l"].includes(i.unidad)?1000:1,EMO=c=>/postre|torta|pastel|dulce/i.test(c)?"🍰":/fr[ií]o|jugo|helado/i.test(c)?"🧊":/desayuno|sand|salad/i.test(c)?"🥪":/complem|taper|vaso|bolsa/i.test(c)?"📦":"☕";
+const insu=(n,sede)=>S.insumos.find(i=>i.sede==sede&&i.nombre.toLowerCase()==String(n).toLowerCase());
+const costoP=p=>(p.receta||[]).length?p.receta.reduce((s,r)=>{const i=insu(r.n,p.sede);return s+(i?r.c/fac(i)*(+i.costo||0):0)},0):(+p.costo||0);
+function usoCart(extra){const m={};cart.concat(extra?[{id:extra,q:1}]:[]).forEach(c=>{const p=S.productos.find(x=>x.id==c.id);(p.receta||[]).forEach(r=>{const i=insu(r.n,p.sede);if(i)m[i.id]=(m[i.id]||0)+c.q*r.c/fac(i)})});return m}
+const puede=p=>{if((p.receta||[]).length){const m=usoCart(p.id);return p.receta.every(r=>{const i=insu(r.n,p.sede);return i&&i.stock-(m[i.id]||0)>=-1e-9})}return false};
+const disp=p=>(p.receta||[]).length?Math.floor(Math.min(...p.receta.map(r=>{const i=insu(r.n,p.sede);return i?i.stock*fac(i)/r.c:0}))+1e-9):0;
+const udR=n=>{const i=S.insumos.find(x=>x.nombre==n);return !i?"":i.unidad=="kg"?"g":/^l$/i.test(i.unidad)?"ml":"und"};
+const log=(a,d)=>{D.add("bitacora",{fecha:now(),usuario:EMAIL(),sede:SEDE,accion:a,detalle:d}).catch(()=>0)};
+
+// ===== Datos =====
+const save=c=>localStorage.setItem("cafe_"+c,JSON.stringify(S[c]));
+async function boot(){
+ if(DEMO){COLS.forEach(c=>S[c]=JSON.parse(localStorage.getItem("cafe_"+c)||"[]"));
+  D={add:async(c,o)=>{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);S[c].push(o);save(c);render(1);return o.id},
+   set:async(c,id,o)=>{const i=S[c].findIndex(x=>x.id==id);if(i<0)S[c].push({...o,id});else S[c][i]={...S[c][i],...o};save(c);render(1)},
+   del:async(c,id)=>{S[c]=S[c].filter(x=>x.id!=id);save(c);render(1)}};
+  Object.assign(D,{ops:async ops=>{ops.forEach(o=>{const r=S[o.c].find(x=>x.id==o.id);if(!r)return;Object.entries(o.inc||{}).forEach(([k,d])=>r[k]=(+r[k]||0)+d);Object.assign(r,o.set||{});save(o.c)});render(1)},
+  venta:async(v,ops,sede)=>{v.nro=Math.max(0,...S.ventas.filter(x=>x.sede==sede).map(x=>x.nro||0))+1;v.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.ventas.push(v);save("ventas");await D.ops(ops);return v.id},
+  abrirCaja:async c=>{if(S.cajas.some(x=>x.estado=="abierta"&&x.sede==c.sede))throw new Error("Ya hay una caja abierta en esta sede");return D.add("cajas",c)},
+  cerrarCaja:async(id,sede,d)=>D.set("cajas",id,d),
+  lote:async L=>{L.forEach((x,i)=>{S[x.c].push({...x.d,id:Date.now().toString(36)+i+Math.random().toString(36).slice(2,5)});save(x.c)});render(1)}});
+  if(!S.productos.length||S.productos.some(p=>!SEDES.includes(p.sede)||!(p.receta||[]).length)||!S.categorias.length){COLS.forEach(c=>{S[c]=[];save(c)});seed()}return render(1)}
+ const A=FA=await import(G+"firebase-app.js"),F=await import(G+"firebase-firestore.js");AU=await import(G+"firebase-auth.js");
+ const app=A.initializeApp(CFG),db=F.getFirestore(app);AUTH=AU.getAuth(app);
+ D={add:async(c,o)=>(await F.addDoc(F.collection(db,c),o)).id,set:(c,id,o)=>F.setDoc(F.doc(db,c,id),o,{merge:true}),del:(c,id)=>F.deleteDoc(F.doc(db,c,id))};
+ const mk=o=>({...(o.set||{}),...Object.fromEntries(Object.entries(o.inc||{}).map(([k,d])=>[k,F.increment(d)]))});
+ Object.assign(D,{ops:async ops=>{const b=F.writeBatch(db);ops.forEach(o=>b.update(F.doc(db,o.c,o.id),mk(o)));await b.commit()},
+  venta:async(v,ops,sede,cajaId)=>{const cr=F.doc(db,"contadores",sede),vr=F.doc(F.collection(db,"ventas"));await F.runTransaction(db,async tx=>{const sn=await tx.get(cr),d=sn.exists()?sn.data():{};if(d.cajaId!=cajaId)throw new Error("La caja ya no está abierta. Recarga la página.");v.nro=(d.n||0)+1;tx.set(cr,{n:v.nro},{merge:true});tx.set(vr,v);ops.forEach(o=>tx.update(F.doc(db,o.c,o.id),mk(o)))});return vr.id},
+  abrirCaja:async c=>{const cr=F.doc(db,"contadores",c.sede),ref=F.doc(F.collection(db,"cajas"));await F.runTransaction(db,async tx=>{const sn=await tx.get(cr);if(sn.exists()&&sn.data().cajaId)throw new Error("Ya hay una caja abierta en esta sede");tx.set(ref,c);tx.set(cr,{cajaId:ref.id},{merge:true})});return ref.id},
+  cerrarCaja:async(id,sede,d)=>{await F.runTransaction(db,async tx=>{tx.update(F.doc(db,"cajas",id),d);tx.set(F.doc(db,"contadores",sede),{cajaId:""},{merge:true})})},
+  lote:async L=>{for(let i=0;i<L.length;i+=10){const b=F.writeBatch(db);L.slice(i,i+10).forEach(x=>b.set(F.doc(F.collection(db,x.c)),x.d));await b.commit()}}});
+ LISTEN=c=>UNS.push(F.onSnapshot(F.collection(db,c),sn=>{S[c]=sn.docs.map(d=>({...d.data(),id:d.id}));if(c=="usuarios"&&U&&!sn.metadata.fromCache)acceso();render()},()=>{if(c=="usuarios"){ROL=null;ERR="Tu cuenta no tiene acceso. Habla con el administrador.";render(1)}}));
+ AU.onAuthStateChanged(AUTH,u=>{U=u;if(!u){UNS.forEach(f=>f());UNS=[];started=rest=ensuring=false;COLS.forEach(c=>S[c]=[]);ROL=null;ERR=""}else if(!started){started=true;LISTEN("usuarios")}
+  render(1)});render(1)}
+function seed(){const R={Espresso:["Bebidas",6,[["Café en grano",18]]],Americano:["Bebidas",7,[["Café en grano",18]]],Capuchino:["Bebidas",10,[["Café en grano",18],["Leche",150]]],Latte:["Bebidas",11,[["Café en grano",18],["Leche",200]]],Cheesecake:["Postres",12,[["Queso crema",120],["Huevos",1],["Harina",30]]],Brownie:["Postres",8,[["Chocolate",60],["Huevos",1],["Harina",40]]]};
+ ["Bebidas","Postres","Salados","Complementos"].forEach((nombre,i)=>S.categorias.push({id:"k"+i,nombre}));
+ SEDES.forEach((sede,k)=>{Object.entries(R).forEach(([nombre,[cat,precio,rc]],i)=>S.productos.push({id:"p"+k+"_"+i,sede,nombre,cat,precio,receta:rc.map(([n,c])=>({n,c})),fav:i<2?"Sí":"No",stock:0,min:0}));
+  [["Café en grano","kg",5,2,45],["Leche","L",20,6,4.5],["Azúcar","kg",8,2,4],["Harina","kg",10,2,3],["Chocolate","kg",4,1,30],["Queso crema","kg",5,1,25],["Huevos","und",60,12,0.6]].forEach(([nombre,unidad,stock,min,costo],i)=>S.insumos.push({id:"i"+k+"_"+i,sede,nombre,unidad,stock,min,costo}))});
+ S.clientes.push({id:"c0",nombre:"Ana Quispe",nombres:"Ana",apellidos:"Quispe",dni:"12345678",nac:"1995-12-15",celular:"999111222",correo:"",desc:0,compras:0,gastado:0,puntos:0});["productos","insumos","clientes","categorias"].forEach(save)}
+
+// ===== Acceso =====
+function acceso(){const e=(U.email||"").toLowerCase(),me=ME();ROL=null;
+ if(!me){if(!S.usuarios.length&&e==ADMIN_INICIAL.toLowerCase()){if(!ensuring){ensuring=true;D.set("usuarios",e,{email:e,rol:"admin",sede:SEDES[0]})}ERR=""}else ERR="Tu cuenta de Google no está registrada. Pide al administrador que la agregue.";return}
+ if(me.activo===false){ERR="Tu cuenta está desactivada.";return}
+ const r=rolDe(me.rol);
+ if(PICK=="admin"&&r!="admin"){ERR="Esta cuenta no es de administrador.";return}
+ if(r=="cajero"&&PICK&&PICK!=me.sede){ERR="Tu cuenta no está asignada a "+PICK+".";return}
+ ERR="";ROL=r;SEDE=r=="admin"?(SEDES.includes(PICK)?PICK:SEDE):me.sede;if(!rest){rest=true;COLS.filter(c=>c!="usuarios"&&(c!="bitacora"||r=="admin")).forEach(LISTEN)}}
+async function google(){try{await AU.signInWithPopup(AUTH,new AU.GoogleAuthProvider())}catch(x){toast("No se pudo entrar: "+(x.code||x.message))}}
+function demoEntrar(){ROL=PICK=="admin"?"admin":"cajero";if(ROL=="cajero")demoSede=PICK;else SEDE=SEDES[0];render(1)}
+function salir(){PICK=null;ERR="";if(DEMO){ROL=null;render(1)}else AU.signOut(AUTH)}
+const loginHTML=()=>{
+ if(U&&!DEMO)return `<div class="box lg"><p>${ERR||"Cargando permisos..."}</p><button class="g" onclick="salir()">Volver</button></div>`;
+ if(!PICK)return `<div class="box lg"><h2 class="br">☕ ${NEG}</h2><p class="m">Elige cómo vas a entrar</p><button style="width:100%;margin:6px 0;padding:16px;font-size:1.1em" onclick="PICK='admin';render(1)">Entrar como administrador</button>${L(SEDES,s=>`<button class="g" style="width:100%;margin:6px 0;padding:16px;font-size:1.1em" onclick="PICK='${s}';render(1)">${E(s)}</button>`)}</div>`;
+ return `<div class="box lg"><h2 class="br">${PICK=="admin"?"Administrador":E(PICK)}</h2><p class="m">${DEMO?"Modo demo: sin cuenta de Google real.":"Ingresa con tu cuenta de Google. Ella define tu acceso."}</p><button style="width:100%" onclick="${DEMO?"demoEntrar()":"google()"}">${DEMO?"Entrar (demo)":"Entrar con Google"}</button><button class="g" style="width:100%;margin-top:6px" onclick="PICK=null;render(1)">Volver</button></div>`}
+
+// ===== Vistas =====
+const VIEWS={};
+function alertas(){const a=[...SF(S.productos).filter(p=>p.stock<=p.min&&!(p.receta||[]).length).map(p=>p.nombre+(SEDE=="Todas"?" "+p.sede:"")+" ("+p.stock+")"),...SF(S.insumos).filter(i=>i.stock<=i.min).map(i=>i.nombre+(SEDE=="Todas"?" "+i.sede:"")+" ("+i.stock+" "+i.unidad+")")];const sr=ROL=="admin"?SF(S.productos).filter(p=>!(p.receta||[]).length).length:0;const cn=ROL=="admin"?S.clientes.filter(c=>c.nac&&+c.nac.slice(5,7)==new Date().getMonth()+1&&c.cumpleEnviado!=ym(new Date())).length:0;
+ return (a.length&&V=="insumos"?`<div class="warn">Stock bajo: ${E(a.join(", "))}</div>`:"")+(cn?`<div class="warn">${cn} cliente(s) cumplen años este mes y aún no reciben su promoción. <a href="#" onclick="V='cumple';render(1);return false">Enviar ahora</a></div>`:"")+(sr?`<div class="warn">${sr} producto(s) sin receta no se pueden vender. Edítalos en Productos y recetas.</div>`:"")}
+function render(f){const a=document.activeElement;if(!f&&a&&/INPUT|SELECT/.test(a.tagName)&&a.closest("#app"))return;
+ const r=byId("root");if(!ROL){r.innerHTML=loginHTML();return}
+ if(ROL!="admin")SEDE=DEMO?demoSede:(ME()?.sede||SEDES[0]);
+ const tabs=PERM[ROL]||[];if(!tabs.includes(V))V=tabs[0];
+ r.innerHTML=`<div class="top"><button onclick="document.body.classList.toggle('nav')">☰</button><b class="br">☕ ${NEG}</b></div><div class="scrim" onclick="document.body.classList.remove('nav')"></div><div class="app"><aside><div class="br">☕ ${NEG}</div>${ROL=="admin"?`<select onchange="SEDE=this.value;render(1)">${L([...SEDES,"Todas"],s=>`<option ${s==SEDE?"selected":""}>${E(s)}</option>`)}</select>`:`<div style="margin:0 6px 14px">${E(SEDE)}</div>`}<nav>${L(tabs,t=>`<button class="${t==V?"on":""}" onclick="V='${t}';document.body.classList.remove('nav');render(1)"><span>${ICON[t]}</span>${NAMES[t]}</button>`)}</nav><div class="me">${E(EMAIL())}<br>${ROL} · <a href="#" onclick="salir();return false">Salir</a></div></aside><main id="app">${alertas()}${VIEWS[V]()}</main></div>`}
+const filt=q=>document.querySelectorAll(".card").forEach(c=>c.style.display=c.dataset.n.includes(q.toLowerCase())?"":"none");
+const setCat=c=>{cat=c;render(1)};
+
+VIEWS.vender=()=>{const cats=[...new Set(SF(S.productos).map(p=>p.cat))],K=calc(),tot=K.total;
+ return `${SEDE=="Todas"?`<div class="warn">Elige una sede arriba para vender.</div>`:CAJA()?"":`<div class="warn">La caja está cerrada. Ábrela en la pestaña Caja para cobrar.</div>`}<div class="pos"><div><input id="bq" placeholder="Buscar producto (F2)" oninput="filt(this.value)"><div class="chips"><button class="chip ${cat?"":"on"}" onclick="setCat('')">Todos</button>${SF(S.productos).some(p=>p.fav=="Sí")?`<button class="chip ${cat=="★"?"on":""}" data-c="★" onclick="setCat(this.dataset.c)">★ Favoritos</button>`:""}${L(cats,c=>`<button class="chip ${cat==c?"on":""}" data-c="${E(c)}" onclick="setCat(this.dataset.c)">${E(c)}</button>`)}</div>
+<div class="grid">${L(SF(S.productos).filter(p=>!cat||(cat=="★"?p.fav=="Sí":p.cat==cat)),p=>`<div class="card ${puede(p)?"":"off"}" data-n="${E(p.nombre.toLowerCase())}" onclick="addC('${p.id}')"><div class="im">${p.foto?`<img src="${E(p.foto)}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:EMO(p.cat)}</div><div class="tx"><b>${E(p.nombre)}</b><span>${M(p.precio)}</span><small class="${disp(p)<=(p.min??5)?"low":"m"}">Disp. ${disp(p)}</small></div></div>`)}</div></div>
+<div class="cart"><div class="ln" onclick="document.body.classList.toggle('cartopen')"><h3 style="margin:0">Pedido (${cart.reduce((s,c)=>s+c.q,0)})</h3><b>${M(tot)}</b></div>${L(cart,(c,i)=>`<div class="ln"><span>${E(c.n)}</span><span><button class="s" onclick="qty(${i},-1)">−</button> ${c.q} <button class="s" onclick="qty(${i},1)">+</button></span><b>${M(c.p*c.q)}</b></div>`)||`<p class="m">Toca un producto para agregarlo.</p>`}
+<select onchange="tipo=this.value;render(1)">${L(["Mostrador","Mesa","Para llevar"],t=>`<option ${t==tipo?"selected":""}>${t}</option>`)}</select>${tipo=="Mesa"?`<input placeholder="N° de mesa" value="${E(mesa)}" oninput="mesa=this.value">`:""}<input placeholder="Nota (sin azúcar, etc.)" value="${E(nota)}" oninput="nota=this.value"><select id="cl" onchange="selCli=this.value;render(1)"><option value="">Cliente general</option><optgroup label="Clientes">${L(S.clientes,c=>`<option value="c:${c.id}" ${selCli=="c:"+c.id?"selected":""}>${E(c.nombre)}${+c.desc?" ("+c.desc+"%)":""}</option>`)}</optgroup><optgroup label="Personal">${L(S.usuarios.filter(u=>+u.descuento>0),u=>`<option value="u:${u.id}" ${selCli=="u:"+u.id?"selected":""}>${E(u.nombre||u.email)} (${u.descuento}%)</option>`)}</optgroup></select>
+${K.mot?`<div class="warn" style="margin:6px 0">${E(K.mot)}</div>`:""}
+<select onchange="modo=this.value;render(1)"><option value="n" ${modo=="n"?"selected":""}>Pago normal</option><option value="hib" ${modo=="hib"?"selected":""}>Pago híbrido</option></select>
+${modo=="n"?`<select onchange="selPago=this.value">${L(MET,p=>`<option ${p==selPago?"selected":""}>${p}</option>`)}</select>`:`<div class="ln"><select style="width:50%" onchange="h1m=this.value">${L(MET,p=>`<option ${p==h1m?"selected":""}>${p}</option>`)}</select><input id="h1" type="number" step="any" min="0" style="width:48%" value="${h1v||""}" oninput="hib(1)"></div><div class="ln"><select style="width:50%" onchange="h2m=this.value">${L(MET,p=>`<option ${p==h2m?"selected":""}>${p}</option>`)}</select><input id="h2" type="number" step="any" min="0" style="width:48%" value="${Math.max(0,tot-h1v).toFixed(2)}" oninput="hib(2)"></div>`}
+${K.desc?`<div class="ln m"><span>Subtotal</span><span>${M(K.sub)}</span></div><div class="ln m"><span>Descuento</span><span>-${M(K.desc)}</span></div>`:""}
+<div class="tot"><span>Total</span><b>${M(tot)}</b></div><button style="width:100%" onclick="cobrar()" ${cart.length&&CAJA()?"":"disabled"}>Cobrar</button></div></div>`};
+function addC(id){const p=S.productos.find(x=>x.id==id);if(!(p.receta||[]).length)return toast("Este producto no tiene receta: edítalo en Productos");if(!puede(p))return toast("No hay insumos o stock suficiente de "+p.nombre);const c=cart.find(x=>x.id==id);c?c.q++:cart.push({id,n:p.nombre,p:p.precio,q:1});render(1)}
+function qty(i,d){const p=S.productos.find(x=>x.id==cart[i].id);if(d>0&&!puede(p))return toast("No hay más disponibilidad");cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);render(1)}
+async function cobrar(){const cj=CAJA(),k=calc(),total=k.total;let pagos;
+ if(modo=="hib"){const a=+byId("h1").value||0,b=+byId("h2").value||0;if(h1m==h2m)return toast("Elige dos métodos distintos");if(Math.abs(a+b-total)>.01)return toast("Los montos deben sumar "+M(total));pagos=[{m:h1m,monto:a},{m:h2m,monto:b}].filter(x=>x.monto>0)}
+ else pagos=[{m:selPago,monto:total}];
+ if(!pagos.length)pagos=[{m:"Sin pago",monto:0}];
+ if(tipo=="Mesa"&&!mesa.trim())return toast("Indica el número de mesa");
+ const uso=[],items=cart.map(c=>({...c,c:costoP(S.productos.find(x=>x.id==c.id))}));
+ cart.forEach(c=>{const p=S.productos.find(x=>x.id==c.id);if((p.receta||[]).length)p.receta.forEach(r=>{const i=insu(r.n,p.sede);if(i)uso.push({c:"insumos",id:i.id,d:c.q*r.c/fac(i)})});else uso.push({c:"productos",id:p.id,d:c.q})});
+ const mu={};uso.forEach(u=>{const k=u.c+"|"+u.id;mu[k]=mu[k]?{...mu[k],d:mu[k].d+u.d}:{...u}});uso.length=0;Object.values(mu).forEach(u=>uso.push(u));
+ const v={sede:SEDE,fecha:now(),dia:hoy(),hora:new Date().getHours(),mes:ym(new Date()),items,subtotal:k.sub,desc:k.desc,descMot:k.mot,cumple:k.cuUsed,total,pagos,pago:pagos.map(x=>x.m).join(" + "),cajaId:cj.id,vendedor:EMAIL(),clienteId:k.cl?k.cl.id:"",cliente:k.cl?k.cl.nombre:k.us?(k.us.nombre||k.us.email)+" (personal)":"Cliente general",tipo,mesa:tipo=="Mesa"?mesa.trim():"",nota:nota.trim(),estado:"Preparando",uso};
+ const ops=uso.map(u=>({c:u.c,id:u.id,inc:{stock:-u.d}}));
+ if(k.cl)ops.push({c:"clientes",id:k.cl.id,inc:{compras:1,gastado:total,puntos:Math.floor(total/10)},set:{ultima:hoy(),...(k.cuUsed?{cumpleUsado:new Date().getFullYear()}:{})}});
+ try{v.id=await D.venta(v,ops,SEDE,cj.id)}catch(x){return toast(x.message||"No se pudo registrar la venta")}
+ cart=[];h1v=0;nota="";mesa="";document.body.classList.remove("cartopen");render(1);boleta(v)}
+function boleta(v){if(typeof v=="string")v=S.ventas.find(x=>x.id==v);const m=document.createElement("div");m.className="ov";
+ m.innerHTML=`<div class="mod tk"><h3 class="c">☕ ${NEG}</h3><p class="c">Boleta N° ${String(v.nro).padStart(5,"0")}${v.anulada?" (ANULADA)":""}<br>${new Date(v.fecha).toLocaleString("es-PE")}<br>Cliente: ${E(v.cliente)}<br>Atendió: ${E(v.vendedor)}<br>${E(v.sede)}<br>${E(v.tipo||"")}${v.mesa?" "+E(v.mesa):""}${v.nota?"<br>Nota: "+E(v.nota):""}</p><hr>${L(v.items,i=>`<div class="ln"><span>${i.q} x ${E(i.n)}</span><b>${M(i.p*i.q)}</b></div>`)}<hr>${v.desc?`<div class="ln"><span>Subtotal</span><span>${M(v.subtotal)}</span></div><div class="ln"><span>Dscto. ${E(v.descMot)}</span><span>-${M(v.desc)}</span></div>`:""}<div class="ln"><b>TOTAL</b><b>${M(v.total)}</b></div><p class="c">Pago: ${L(PG(v),x=>E(x.m)+" "+M(x.monto)+" ")}<br>Gracias por su compra</p><div class="row noprint"><button class="g" onclick="this.closest('.ov').remove()">Cerrar</button><button onclick="print()">Imprimir</button></div></div>`;document.body.appendChild(m)}
+
+VIEWS.caja=()=>{if(SEDE=="Todas")return `<div class="warn">Elige una sede arriba para ver su caja.</div>`;const c=CAJA(),h=SF(S.cajas).filter(x=>x.estado=="cerrada").slice(-5).reverse();
+ const hist=`<h3>Últimos cierres</h3>${tbl(["Apertura","Esperado","Contado","Diferencia"],h.map(x=>[new Date(x.fecha).toLocaleString("es-PE"),M(x.esperado),M(x.contado),`<span class="${x.dif?"low":""}">${M(x.dif)}</span>`]))}`;
+ if(!c)return `<div class="box"><h3>Caja cerrada</h3><button onclick="abrirCaja()">Abrir caja</button></div>${hist}`;
+ const vs=VOK().filter(v=>v.cajaId==c.id),mv=S.movs.filter(m=>m.cajaId==c.id),ef=SM(vs.flatMap(PG).filter(x=>x.m=="Efectivo"),"monto"),ing=SM(mv.filter(m=>m.tipo=="Ingreso")),egr=SM(mv.filter(m=>m.tipo=="Egreso")),esp=c.inicial+ef+ing-egr,pm=m=>SM(vs.flatMap(PG).filter(x=>x.m==m),"monto");
+ return `<div class="bar2"><h2>Caja abierta</h2><span><button class="g" onclick="movCaja()">Ingreso o egreso</button> <button onclick="cerrarCaja(${esp},${pm("Yape")},${pm("Tarjeta")})">Cerrar caja</button></span></div>
+<div class="kp"><div>Monto inicial<b>${M(c.inicial)}</b></div><div>Ventas (${vs.length})<b>${M(SM(vs,"total"))}</b></div><div>Efectivo en ventas<b>${M(ef)}</b></div><div>Yape<b>${M(pm("Yape"))}</b></div><div>Tarjeta<b>${M(pm("Tarjeta"))}</b></div><div>Egresos<b>${M(egr)}</b></div><div>Esperado en caja<b>${M(esp)}</b></div></div>
+${tbl(["Tipo","Monto","Nota"],mv.map(m=>[m.tipo,M(m.monto),E(m.nota)]))}${hist}`};
+const abrirCaja=()=>form("Abrir caja",[{k:"inicial",l:"Monto inicial en efectivo",t:"number",v:0}],d=>D.abrirCaja({inicial:d.inicial,sede:SEDE,estado:"abierta",fecha:now(),dia:hoy(),abrio:EMAIL()}).then(()=>log("Apertura de caja","Inicial "+M(d.inicial))).catch(x=>toast(x.message)));
+const movCaja=()=>form("Movimiento de caja",[{k:"tipo",l:"Tipo",o:["Egreso","Ingreso"]},{k:"monto",l:"Monto",t:"number"},{k:"nota",l:"Motivo"}],d=>D.add("movs",{...d,sede:SEDE,cajaId:CAJA().id,fecha:now(),mes:ym(new Date())}));
+const cerrarCaja=(esp,ye,tj)=>form("Cierre de caja: arqueo",[{k:"contado",l:"Efectivo contado (esperado "+M(esp)+")",t:"number"},{k:"yape",l:"Yape según tu celular (esperado "+M(ye)+")",t:"number"},{k:"tarjeta",l:"Tarjeta según el POS (esperado "+M(tj)+")",t:"number"}],d=>{const c=CAJA(),dif=(d.contado-esp)+(d.yape-ye)+(d.tarjeta-tj);D.cerrarCaja(c.id,c.sede,{estado:"cerrada",cierre:now(),esperado:esp,contado:d.contado,yapeEsp:ye,yapeReal:d.yape,tarjEsp:tj,tarjReal:d.tarjeta,dif,cerro:EMAIL()}).then(()=>log("Cierre de caja","Diferencia "+M(dif))).catch(x=>toast(x.message))});
+
+VIEWS.productos=()=>`<div class="bar2"><h2>Productos y recetas</h2><button onclick="fP()">Nuevo producto</button></div>${tbl(["Producto","Categoría","Sede","Precio","Receta","Costo","Margen","Disp.",""],SF(S.productos).slice().sort((a,b)=>(a.cat||"").localeCompare(b.cat||"")).map(p=>{const c=costoP(p),rc=p.receta||[];return [(p.fav=="Sí"?"★ ":"")+E(p.nombre),E(p.cat),E(p.sede),M(p.precio),rc.length?E(rc.map(r=>r.n+" "+r.c+udR(r.n)).join(", ")):`<span class="low">Sin receta</span>`,M(c),p.precio?Math.round((p.precio-c)/p.precio*100)+"%":"-",disp(p),acts("productos","fP",p.id)]}))}<p class="m">Todo producto necesita categoría, precio y al menos un insumo en su receta. Al vender se descuentan los insumos de la sede.</p>`;
+function fP(id){const p=S.productos.find(x=>x.id==id)||{};
+ if(!S.categorias.length)return toast("Primero crea las categorías (menú Categorías)");
+ if(!S.insumos.length)return toast("Primero crea los insumos (menú Insumos y mermas)");
+ const rows=(p.receta||[]).map(r=>({...r}));if(!rows.length)rows.push({n:"",c:""});
+ const st={sede:id?p.sede:(SEDE=="Todas"?"Ambas":SEDE),nombre:p.nombre||"",cat:p.cat||"",precio:p.precio??"",fav:p.fav||"No",foto:p.foto||""},m=document.createElement("div");m.className="ov";document.body.appendChild(m);
+ const rd=()=>{m.querySelectorAll("[data-f]").forEach(e=>st[e.dataset.f]=e.value);m.querySelectorAll(".rw").forEach((e,i)=>{rows[i].n=e.querySelector("select").value;rows[i].c=e.querySelector("input").value})};
+ const nombres=()=>{const sds=st.sede=="Ambas"?SEDES:[st.sede];return [...new Set(S.insumos.filter(i=>sds.includes(i.sede)).map(i=>i.nombre))].filter(n=>sds.every(sd=>insu(n,sd))).sort()};
+ const draw=()=>{const ns=nombres();m.innerHTML=`<form class="mod" style="max-width:500px"><h3>${id?"Editar":"Nuevo"} producto</h3>${id?`<p class="m">Sede: ${E(st.sede)}</p>`:`<label>Sede<select data-f="sede">${L([...SEDES,"Ambas"],s=>`<option ${s==st.sede?"selected":""}>${E(s)}</option>`)}</select></label>`}
+<label>Categoría<select data-f="cat" required><option value="">Elige una categoría</option>${L(S.categorias,c=>`<option ${c.nombre==st.cat?"selected":""}>${E(c.nombre)}</option>`)}</select></label>
+<label>Nombre del producto<input data-f="nombre" value="${E(st.nombre)}" required></label>
+<label>Precio de venta (S/)<input data-f="precio" type="number" step="any" min="0.01" value="${E(st.precio)}" required></label>
+<b>Receta e insumos (obligatorio)</b>${L(rows,(r,i)=>`<div class="rw ln"><select required style="width:52%"><option value="">Elige insumo</option>${L(ns,n=>`<option ${n==r.n?"selected":""}>${E(n)}</option>`)}</select><input type="number" step="any" min="0.001" required style="width:28%" placeholder="Cant." value="${E(r.c)}"><span class="m" style="width:12%">${udR(r.n)}</span><button type="button" class="s">✕</button></div>`)}
+<button type="button" class="g" id="addr">+ Agregar insumo</button>
+<label>Favorito<select data-f="fav">${L(["No","Sí"],o=>`<option ${o==st.fav?"selected":""}>${o}</option>`)}</select></label><label>Foto (enlace, opcional)<input data-f="foto" value="${E(st.foto)}"></label>
+<div class="row"><button type="button" class="g" id="cx">Cancelar</button><button>Guardar</button></div></form>`;
+  const f=m.querySelector("form"),re=()=>{rd();draw()};
+  f.querySelector("[data-f=sede]")?.addEventListener("change",re);f.querySelectorAll(".rw select").forEach(x=>x.addEventListener("change",re));
+  f.querySelectorAll(".rw .s").forEach((b,i)=>b.onclick=()=>{rd();rows.splice(i,1);if(!rows.length)rows.push({n:"",c:""});draw()});
+  f.querySelector("#addr").onclick=()=>{rd();rows.push({n:"",c:""});draw()};f.querySelector("#cx").onclick=()=>m.remove();
+  f.onsubmit=e=>{e.preventDefault();rd();const rc=rows.map(r=>({n:r.n,c:+r.c})),sds=st.sede=="Ambas"?SEDES:[st.sede];
+   if(!rc.length||rc.some(r=>!r.n||!(r.c>0)))return toast("Cada insumo necesita nombre y una cantidad mayor a 0");
+   if(new Set(rc.map(r=>r.n)).size!=rc.length)return toast("Un insumo está repetido en la receta");
+   const bad=rc.filter(r=>sds.some(sd=>!insu(r.n,sd))).map(r=>r.n);if(bad.length)return toast("No existe en la sede: "+bad.join(", "));
+   if(S.productos.some(x=>x.id!=id&&sds.includes(x.sede)&&x.nombre.toLowerCase()==st.nombre.trim().toLowerCase()))return toast("Ya existe un producto con ese nombre");
+   const d={sede:st.sede,nombre:st.nombre.trim(),cat:st.cat,precio:+st.precio,receta:rc,fav:st.fav,foto:st.foto.trim(),stock:0,min:0};
+   log("Producto guardado",d.nombre+" S/ "+d.precio);id?D.set("productos",id,d):addS("productos",d);m.remove()}};
+ draw()}
+
+VIEWS.insumos=()=>`<div class="bar2"><h2>Insumos</h2><button onclick="fI()">Nuevo insumo</button></div>${tbl(["Insumo","Sede","Stock","Mínimo","Costo unit.",""],SF(S.insumos).map(i=>[E(i.nombre),E(i.sede),`<span class="${i.stock<=i.min?"low":""}">${+(+i.stock).toFixed(3)} ${E(i.unidad)}</span>`,i.min,M(i.costo),`<button class="s" onclick="comprar('${i.id}')">Compra</button><button class="s" onclick="merma('${i.id}')">Merma</button>`+acts("insumos","fI",i.id)]))}
+<h3>Mermas recientes</h3>${tbl(["Fecha","Insumo","Cantidad","Motivo","Pérdida"],SF(S.mermas).slice(-10).reverse().map(m=>[new Date(m.fecha).toLocaleDateString("es-PE"),E(m.nombre),m.cant,E(m.motivo),M(m.costo)]))}`;
+function fI(id){const i=S.insumos.find(x=>x.id==id)||{};form(id?"Editar insumo":"Nuevo insumo",[...(id?[]:[sedeF()]),{k:"nombre",l:"Nombre",v:i.nombre},{k:"unidad",l:"Unidad de medida",o:["kg","L","und"],v:i.unidad||"kg"},{k:"stock",l:"Stock",t:"number",v:i.stock},{k:"min",l:"Stock mínimo",t:"number",v:i.min},{k:"costo",l:"Costo por unidad",t:"number",v:i.costo}],d=>{const sds=d.sede=="Ambas"?SEDES:[d.sede||i.sede];if(!id&&sds.some(sd=>insu(d.nombre,sd)))return toast("Ese insumo ya existe en la sede");if(id&&d.nombre!=i.nombre&&S.productos.some(p=>p.sede==i.sede&&(p.receta||[]).some(r=>r.n==i.nombre)))return toast("No se puede cambiar el nombre: está en recetas");id?D.set("insumos",id,d):addS("insumos",d)})}
+function comprar(id){const i=S.insumos.find(x=>x.id==id);form("Compra de "+i.nombre,[{k:"cant",l:"Cantidad ("+i.unidad+")",t:"number"},{k:"total",l:"Costo total",t:"number"},{k:"caja",l:"¿Pagar de la caja?",o:["Sí","No"]}],d=>{D.set("insumos",id,{stock:i.stock+d.cant,costo:d.cant?d.total/d.cant:i.costo});const c=CAJA();if(d.caja=="Sí"){c?D.add("movs",{cajaId:c.id,sede:c.sede,tipo:"Egreso",monto:d.total,nota:"Compra de "+i.nombre,fecha:now(),mes:ym(new Date())}):toast("Caja cerrada: no se registró el egreso")}})}
+function merma(id){const i=S.insumos.find(x=>x.id==id);form("Merma de "+i.nombre,[{k:"cant",l:"Cantidad perdida ("+i.unidad+")",t:"number"},{k:"motivo",l:"Motivo",o:["Vencido","Derrame","Error de preparación","Otro"]}],d=>{D.set("insumos",id,{stock:Math.max(0,i.stock-d.cant)});D.add("mermas",{insumoId:id,sede:i.sede,nombre:i.nombre,cant:d.cant,motivo:d.motivo,costo:d.cant*i.costo,fecha:now(),mes:ym(new Date()),usuario:EMAIL()})})}
+
+VIEWS.clientes=()=>{const ad=ROL=="admin";return `<div class="bar2"><h2>Clientes</h2><button onclick="fC()">Nuevo cliente</button></div>${tbl(["DNI","Cliente","Celular","Nacimiento","Dscto.","Compras","Gastado","Puntos",""],S.clientes.map(c=>[E(c.dni),E(c.nombre),E(c.celular),E(c.nac),(c.desc||0)+"%",c.compras||0,M(c.gastado),c.puntos||0,ad?acts("clientes","fC",c.id):`<button class="s" onclick="fC('${c.id}')">Editar</button>`]))}<p class="m">Se suma 1 punto por cada S/ 10 de compra.${ad?"":" El descuento del cliente lo define el administrador."}</p>`};
+function fC(id){const c=S.clientes.find(x=>x.id==id)||{};form(id?"Editar cliente":"Nuevo cliente",[{k:"dni",l:"DNI",v:c.dni,p:"\\d{8}"},{k:"nombres",l:"Nombres",v:c.nombres},{k:"apellidos",l:"Apellidos",v:c.apellidos},{k:"nac",l:"Fecha de nacimiento",t:"date",v:c.nac},{k:"celular",l:"Celular",t:"tel",v:c.celular},{k:"correo",l:"Correo",t:"email",v:c.correo},...(ROL=="admin"?[{k:"desc",l:"Descuento permanente (%)",t:"number",v:c.desc||0}]:[])],d=>{
+ if(S.clientes.some(x=>x.dni==d.dni&&x.id!=id))return toast("Ya existe un cliente con ese DNI");
+ d.nombre=d.nombres+" "+d.apellidos;id?D.set("clientes",id,d):D.add("clientes",{desc:0,compras:0,gastado:0,puntos:0,...d})})}
+
+VIEWS.reportes=()=>{const ms=[...new Set([mesSel,ym(new Date()),...S.ventas.map(v=>v.mes)])].sort().reverse(),vs=VOK().filter(v=>v.mes==mesSel),tot=SM(vs,"total"),cs=vs.reduce((s,v)=>s+v.items.reduce((a,i)=>a+(i.c||0)*i.q,0),0);
+ const grp=(f)=>{const o={};vs.forEach(v=>{const k=f(v);o[k]=(o[k]||0)+v.total});return Object.entries(o).sort((a,b)=>b[1]-a[1])},pr={};vs.forEach(v=>v.items.forEach(i=>pr[i.n]=(pr[i.n]||0)+i.q));
+ const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5),egr=SM(SF(S.movs).filter(m=>m.tipo=="Egreso"&&m.mes==mesSel)),mer=SM(SF(S.mermas).filter(m=>m.mes==mesSel),"costo");
+ const last=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);const k=ym(d);return [k,SM(VOK().filter(v=>v.mes==k),"total")]}),mx=Math.max(1,...last.map(x=>x[1]));
+ return `<div class="bar2"><h2>Reportes</h2><span class="noprint"><button class="g" onclick="csv()">Excel (CSV)</button> <button class="g" onclick="imprimirRep()">PDF</button></span><select style="width:auto" onchange="mesSel=this.value;render(1)">${L(ms,m=>`<option ${m==mesSel?"selected":""}>${m}</option>`)}</select></div>
+<div class="kp"><div>Ventas<b>${M(tot)}</b></div><div>Descuentos dados<b>${M(SM(vs,"desc"))}</b></div><div>Costo de productos<b>${M(cs)}</b></div><div>Utilidad bruta<b>${M(tot-cs)}</b></div><div>Margen<b>${tot?Math.round((tot-cs)/tot*100):0}%</b></div><div>N° de ventas<b>${vs.length}</b></div><div>Ticket promedio<b>${M(vs.length?tot/vs.length:0)}</b></div><div>Egresos de caja<b>${M(egr)}</b></div><div>Mermas (pérdida)<b>${M(mer)}</b></div><div>Ventas menos egresos<b>${M(tot-egr)}</b></div></div>
+<h3>Últimos 6 meses</h3><div class="bars">${L(last,([k,v])=>`<div><b>${Math.round(v)}</b><i style="height:${Math.round(v/mx*100)}%"></i>${k.slice(5)}</div>`)}</div>
+<div class="two"><div><h3>Por método de pago</h3>${tbl(["Método","Total"],Object.entries(vs.flatMap(PG).reduce((o,x)=>(o[x.m]=(o[x.m]||0)+x.monto,o),{})).map(x=>[x[0],M(x[1])]))}</div><div><h3>Por sede</h3>${tbl(["Sede","Total"],grp(v=>v.sede).map(x=>[E(x[0]),M(x[1])]))}</div><div><h3>Por cajero</h3>${tbl(["Cajero","Total"],grp(v=>v.vendedor).map(x=>[E(x[0]),M(x[1])]))}</div><div><h3>Más vendidos</h3>${tbl(["Producto","Unidades"],top.map(x=>[E(x[0]),x[1]]))}</div></div>
+<h3>Boletas del mes</h3>${tbl(["N°","Fecha","Cliente","Pago","Total",""],SF(S.ventas).filter(v=>v.mes==mesSel).slice(-20).reverse().map(v=>[v.nro,new Date(v.fecha).toLocaleString("es-PE"),E(v.cliente),v.pago,(v.anulada?"Anulada ":"")+M(v.total),`<button class="s" onclick="boleta('${v.id}')">Ver</button>`+(v.anulada?"":`<button class="s" onclick="anular('${v.id}')">Anular</button>`)]))}`};
+async function anular(id){if(!confirm("¿Anular la venta? Se devuelve el stock."))return;const v=S.ventas.find(x=>x.id==id);
+ const ops=(v.uso?v.uso.map(u=>({c:u.c,id:u.id,inc:{stock:u.d}})):v.items.map(i=>({c:"productos",id:i.id,inc:{stock:i.q}}))).filter(o=>S[o.c].some(x=>x.id==o.id));
+ const c=S.clientes.find(x=>x.id==v.clienteId);if(c)ops.push({c:"clientes",id:c.id,inc:{compras:-1,gastado:-v.total,puntos:-Math.floor(v.total/10)},...(v.cumple?{set:{cumpleUsado:0}}:{})});
+ ops.push({c:"ventas",id,set:{anulada:true,anuladaPor:EMAIL(),anuladaAt:now()}});
+ try{await D.ops(ops);log("Anuló venta","N° "+v.nro+" "+v.sede+" "+M(v.total))}catch(x){toast("No se pudo anular")}}
+
+VIEWS.usuarios=()=>`<div class="bar2"><h2>Usuarios</h2><button onclick="fU()">Nuevo usuario</button></div><p class="m">El correo de Google que registres es con el que la persona entra al sistema.</p>${tbl(["Nombre","DNI","Correo","Rol","Sede","Dscto.","Estado",""],S.usuarios.map(u=>[E(u.nombre||"-"),E(u.dni),E(u.email),rolDe(u.rol),E(u.sede),(u.descuento||0)+"%",u.activo===false?"Desactivado":"Activo",`<button class="s" onclick="fU('${u.id}')">Editar</button>`+(u.email==EMAIL()?"":`<button class="s" onclick="D.set('usuarios','${u.id}',{activo:${u.activo===false}})">${u.activo===false?"Activar":"Desactivar"}</button>`)]))}`;
+function fU(id){const u=S.usuarios.find(x=>x.id==id)||{};form(id?"Editar usuario":"Nuevo usuario",[{k:"dni",l:"DNI",v:u.dni,p:"\\d{8}"},{k:"nombres",l:"Nombres",v:u.nombres},{k:"apellidos",l:"Apellidos",v:u.apellidos},{k:"nac",l:"Fecha de nacimiento",t:"date",v:u.nac},{k:"celular",l:"Celular",t:"tel",v:u.celular},...(id?[]:[{k:"email",l:"Correo de Google (con este entra al sistema)",t:"email"}]),{k:"descuento",l:"Descuento por trabajador (%)",t:"number",v:u.descuento||0},{k:"rol",l:"Rol",o:["cajero","admin"],v:rolDe(u.rol)},{k:"sede",l:"Sede del cajero",o:SEDES,v:u.sede}],d=>{
+ if(!id){d.email=d.email.trim().toLowerCase();if(S.usuarios.some(x=>x.email==d.email))return toast("Ese correo ya existe")}
+ d.nombre=d.nombres+" "+d.apellidos;id?D.set("usuarios",id,d):D.set("usuarios",d.email,d)})}
+
+VIEWS.cumple=()=>{const f=CFGC(),ls=S.clientes.filter(c=>c.nac&&+c.nac.slice(5,7)==mesCu).sort((a,b)=>a.nac.slice(8)-b.nac.slice(8));
+ return `<div class="bar2"><h2>Cumpleaños y promoción</h2><button onclick="fCfg()">Editar promoción</button></div>
+<div class="box"><b>${f.pct??50}% de descuento</b> en los productos para quien cumple años (un uso por año)${f.gratis?`. Gratis: ${E(f.gratis)}`:""}${f.combo?`. Combo: ${E(f.combo)}`:""}.<br><span class="m">${E(msgCumple(null))}</span></div>
+<div class="bar2"><select style="width:auto" onchange="mesCu=+this.value;render(1)">${L(MESES,(m,i)=>`<option value="${i+1}" ${i+1==mesCu?"selected":""}>${m}</option>`)}</select><button class="g" onclick="correoTodos()">Correo a todos del mes</button></div>
+${tbl(["Cliente","Día","Celular","Correo","Envío",""],ls.map(c=>[E(c.nombre),c.nac.slice(8),E(c.celular),E(c.correo),c.cumpleEnviado?"Enviado "+c.cumpleEnviado:"Pendiente",`<button class="s" onclick="envCu('${c.id}','w')">WhatsApp</button><button class="s" onclick="envCu('${c.id}','m')">Correo</button>`]))}
+<p class="m">El día 1 de cada mes, al abrir el sistema, se te avisa cuántas promociones faltan enviar. WhatsApp y el correo se abren con el mensaje listo y solo das enviar.</p>`};
+function fCfg(){const f=CFGC();form("Promoción de cumpleaños",[{k:"pct",l:"Descuento por cumpleaños (%)",t:"number",v:f.pct??50},{k:"gratis",l:"Productos gratis (nombres separados por coma)",v:f.gratis||"",r:0},{k:"combo",l:"Combo (texto para el mensaje)",v:f.combo||"",r:0},{k:"mensaje",l:"Mensaje (usa {nombre} {pct} {cafe} {extra})",v:f.mensaje||MSGDEF}],d=>D.set("config","cumple",d))}
+function abrirLink(u,b){const a=document.createElement("a");a.href=u;if(b)a.target="_blank";a.click()}
+function envCu(id,t){const c=S.clientes.find(x=>x.id==id),m=msgCumple(c);
+ if(t=="w"){if(!c.celular)return toast("Este cliente no tiene celular");abrirLink("https://wa.me/"+tel(c.celular)+"?text="+encodeURIComponent(m),1)}
+ else{if(!c.correo)return toast("Este cliente no tiene correo");abrirLink("mailto:"+c.correo+"?subject="+encodeURIComponent("Tu regalo de cumpleaños en "+NEG)+"&body="+encodeURIComponent(m))}
+ D.set("clientes",id,{cumpleEnviado:ym(new Date())})}
+function correoTodos(){const ls=S.clientes.filter(c=>c.correo&&c.nac&&+c.nac.slice(5,7)==mesCu);if(!ls.length)return toast("No hay correos para este mes");
+ abrirLink("mailto:?bcc="+ls.map(c=>c.correo).join(",")+"&subject="+encodeURIComponent("Tu regalo de cumpleaños en "+NEG)+"&body="+encodeURIComponent(msgCumple(null)));ls.forEach(c=>D.set("clientes",c.id,{cumpleEnviado:ym(new Date())}))}
+
+const estadoP=(id,e)=>D.set("ventas",id,{estado:e,...(e=="Listo"?{listoAt:now()}:{entregadoAt:now()})});
+VIEWS.pedidos=()=>{const h=hoy(),vs=SF(S.ventas).filter(v=>!v.anulada&&(v.dia||v.fecha.slice(0,10))==h).sort((a,b)=>a.fecha<b.fecha?1:-1),
+ col=(e,sig)=>vs.filter(v=>(v.estado||"Entregado")==e).map(v=>`<div class="tick"><b>#${v.nro}</b> <span class="est">${E(v.tipo||"Mostrador")}${v.mesa?" "+E(v.mesa):""}</span> <span class="m">${new Date(v.fecha).toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"})}</span><br>${L(v.items,i=>`${i.q} x ${E(i.n)}<br>`)}${v.nota?`<i>${E(v.nota)}</i><br>`:""}${sig?`<button class="s" onclick="estadoP('${v.id}','${sig}')">${sig=="Listo"?"Marcar listo":"Entregar"}</button>`:v.listoAt?`<small class="m">Preparación: ${Math.max(0,Math.round((new Date(v.listoAt)-new Date(v.fecha))/60000))} min</small>`:""}</div>`).join("")||`<p class="m">Sin pedidos</p>`;
+ return `<h2>Pedidos de hoy</h2><div class="kb"><div><h3>Preparando</h3>${col("Preparando","Listo")}</div><div><h3>Listos</h3>${col("Listo","Entregado")}</div><div><h3>Entregados</h3>${col("Entregado","")}</div></div>`};
+VIEWS.inicio=()=>{const h=hoy(),dd=v=>(v.dia||v.fecha.slice(0,10))==h,vs=VOK().filter(dd),tot=SM(vs,"total"),cs=vs.reduce((s,v)=>s+v.items.reduce((a,i)=>a+(i.c||0)*i.q,0),0),hr=Array(24).fill(0);
+ vs.forEach(v=>hr[v.hora??new Date(v.fecha).getHours()]+=v.total);const hs=hr.map((v,i)=>[i,v]).slice(6,23),mx=Math.max(1,...hs.map(x=>x[1])),pr={};
+ vs.forEach(v=>v.items.forEach(i=>pr[i.n]=(pr[i.n]||0)+i.q));const top=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,5),ab=SF(S.cajas).filter(c=>c.estado=="abierta"),pend=SF(S.ventas).filter(v=>!v.anulada&&v.estado=="Preparando"&&dd(v)).length;
+ return `<div class="bar2"><h2>Inicio${SEDE=="Todas"?"":" · "+E(SEDE)}</h2>${ROL=="admin"?`<button class="g" onclick="respaldo()">Descargar respaldo</button>`:""}</div>
+<div class="kp"><div>Ventas de hoy<b>${M(tot)}</b></div><div>Pedidos<b>${vs.length}</b></div><div>Ticket promedio<b>${M(vs.length?tot/vs.length:0)}</b></div><div>Utilidad estimada<b>${M(tot-cs)}</b></div><div>En preparación<b>${pend}</b></div></div>
+${ab.length?`<div class="warn">Cajas abiertas: ${E(ab.map(c=>c.sede+((c.dia||"")!=h?" (de otro día, sin cerrar)":"")).join(", "))}</div>`:""}
+<h3>Ventas por hora</h3><div class="bars">${L(hs,([i,v])=>`<div><i style="height:${Math.round(v/mx*100)}%"></i>${i}h</div>`)}</div>
+<div class="two"><div><h3>Más vendidos hoy</h3>${tbl(["Producto","Unid."],top.map(x=>[E(x[0]),x[1]]))}</div><div><h3>Métodos de pago</h3>${tbl(["Método","Total"],Object.entries(vs.flatMap(PG).reduce((o,x)=>(o[x.m]=(o[x.m]||0)+x.monto,o),{})).map(x=>[x[0],M(x[1])]))}</div>${ROL=="admin"?`<div><h3>Comparación de sedes</h3>${tbl(["Sede","Ventas","Pedidos","Ticket"],SEDES.map(s=>{const a=S.ventas.filter(v=>!v.anulada&&v.sede==s&&dd(v)),t=SM(a,"total");return [E(s),M(t),a.length,M(a.length?t/a.length:0)]}))}</div>`:""}</div>`};
+VIEWS.auditoria=()=>`<h2>Auditoría</h2><p class="m">Registro de acciones sensibles. Los cajeros no pueden verlo ni modificarlo.</p>${tbl(["Fecha","Usuario","Sede","Acción","Detalle"],S.bitacora.slice().sort((a,b)=>a.fecha<b.fecha?1:-1).slice(0,100).map(b=>[new Date(b.fecha).toLocaleString("es-PE"),E(b.usuario),E(b.sede),E(b.accion),E(b.detalle)]))}`;
+function descargar(txt,nom,tipoM){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipoM}));a.download=nom;a.click()}
+const respaldo=()=>descargar(JSON.stringify(S,null,1),"respaldo-cafe-turin-"+hoy()+".json","application/json");
+function csv(){const vs=VOK().filter(v=>v.mes==mesSel),q=x=>'"'+String(x??"").replace(/"/g,'""')+'"',r=[["N","Sede","Fecha","Cliente","Tipo","Pago","Subtotal","Descuento","Total","Costo"],...vs.map(v=>[v.nro,v.sede,v.fecha,v.cliente,v.tipo||"",v.pago,v.subtotal??v.total,v.desc||0,v.total,v.items.reduce((a,i)=>a+(i.c||0)*i.q,0)])];descargar("\ufeff"+r.map(x=>x.map(q).join(",")).join("\n"),"ventas-"+mesSel+".csv","text/csv")}
+function imprimirRep(){document.body.classList.add("printrep");print();document.body.classList.remove("printrep")}
+document.addEventListener("keydown",e=>{if(!ROL||V!="vender"||document.querySelector(".ov"))return;const k=e.key,f={F2:"bq",F4:"cl"}[k];
+ if(f){e.preventDefault();byId(f)?.focus()}else if(k=="F3"){e.preventDefault();document.body.classList.toggle("cartopen")}else if(k=="F9"){e.preventDefault();if(cart.length&&CAJA())cobrar()}else if(k=="Escape"&&cart.length&&confirm("¿Cancelar el pedido?")){cart=[];h1v=0;render(1)}});
+
+VIEWS.categorias=()=>`<div class="bar2"><h2>Categorías</h2><span><button class="g" onclick="importarCatalogo()">Importar catálogo Turin</button> ${S.categorias.length?"":`<button class="g" onclick="catBase()">Crear sugeridas</button> `}<button onclick="fCat()">Nueva categoría</button></span></div><p class="m">Ejemplos: Bebidas, Postres, Salados y Complementos (tapers, vasos, bolsas). Cada producto pertenece a una categoría.</p>${tbl(["Categoría","Productos",""],S.categorias.map(c=>[E(c.nombre),S.productos.filter(p=>p.cat==c.nombre).length,`<button class="s" onclick="fCat('${c.id}')">Editar</button><button class="s" onclick="delCat('${c.id}')">Borrar</button>`]))}`;
+const catBase=()=>["Bebidas","Postres","Salados","Complementos"].forEach(nombre=>D.add("categorias",{nombre}));
+function fCat(id){const c=S.categorias.find(x=>x.id==id)||{};form(id?"Editar categoría":"Nueva categoría",[{k:"nombre",l:"Nombre de la categoría",v:c.nombre}],async d=>{d.nombre=d.nombre.trim();if(S.categorias.some(x=>x.id!=id&&x.nombre.toLowerCase()==d.nombre.toLowerCase()))return toast("Esa categoría ya existe");if(id){await D.set("categorias",id,d);for(const p of S.productos.filter(p=>p.cat==c.nombre))await D.set("productos",p.id,{cat:d.nombre})}else D.add("categorias",d)})}
+function delCat(id){const c=S.categorias.find(x=>x.id==id);if(S.productos.some(p=>p.cat==c.nombre))return toast("Tiene productos; muévelos a otra categoría antes");del("categorias",id)}
+
+// Catálogo de Café Turin (hoja "Turin App v3": productos activos con precio, insumos y recetas)
+const CATALOGO={"cats":["Bebidas","Postres","Salados","Complementos"],"ins":[{"n":"Café","u":"kg","s":1.276,"m":1.0},{"n":"Agua","u":"L","s":49.76,"m":21.0},{"n":"Leche","u":"L","s":23.74,"m":5.0},{"n":"Chocolate","u":"kg","s":0.25,"m":0.05},{"n":"Matcha","u":"kg","s":0.05,"m":0.01},{"n":"Hielo","u":"kg","s":1.0,"m":0.01},{"n":"Naranja","u":"L","s":0.0,"m":0.1},{"n":"Helado","u":"kg","s":1.0,"m":1.0},{"n":"Café Inst.","u":"kg","s":1.0,"m":0.1},{"n":"Azucar","u":"kg","s":1.0,"m":0.01},{"n":"Cocoa","u":"kg","s":1.0,"m":0.01},{"n":"Empanada Mixta","u":"und","s":12.0,"m":6.0},{"n":"CheeseCake de Arándanos","u":"und","s":12.0,"m":6.0},{"n":"CheeseCake de Maracuyá","u":"und","s":0.0,"m":6.0},{"n":"Cheesecake de Fresa","u":"und","s":0.0,"m":6.0},{"n":"Tiramisú","u":"und","s":10.0,"m":6.0},{"n":"Torta de Chocolate","u":"und","s":8.0,"m":6.0},{"n":"Torta de Zanahoria","u":"und","s":8.0,"m":6.0},{"n":"Brioche de Chocolate","u":"und","s":56.0,"m":24.0},{"n":"Empanada de Pollo","u":"und","s":11.0,"m":6.0},{"n":"Empanada de Carne","u":"und","s":5.0,"m":6.0},{"n":"Pie de Limon","u":"und","s":0.0,"m":6.0},{"n":"Pie de Manzana","u":"und","s":0.0,"m":6.0},{"n":"Triple","u":"und","s":3.0,"m":3.0},{"n":"Croissant con pollo","u":"und","s":0.0,"m":3.0},{"n":"Keke de Naranja","u":"und","s":6.0,"m":3.0},{"n":"Croissant con Chocolate","u":"und","s":0.0,"m":3.0},{"n":"Croissant con Queso","u":"und","s":0.0,"m":3.0},{"n":"Filtro de Papel","u":"und","s":74.0,"m":20.0},{"n":"Leche de Almendra","u":"L","s":0.82,"m":0.5},{"n":"Chantilly","u":"und","s":496.0,"m":250.0},{"n":"Vaso 4oz","u":"und","s":37.0,"m":25.0},{"n":"Vaso 8oz","u":"und","s":152.0,"m":25.0},{"n":"Vaso 9oz","u":"und","s":47.0,"m":25.0},{"n":"Vaso 9oz plástico","u":"und","s":66.0,"m":25.0},{"n":"Vaso 12oz plastico","u":"und","s":8.0,"m":25.0},{"n":"Filtrante Hierva Luisa","u":"und","s":36.0,"m":25.0},{"n":"Filtrante Manzanilla","u":"und","s":21.0,"m":25.0},{"n":"Filtrante Te Canela Clavo","u":"und","s":108.0,"m":25.0},{"n":"Filtrante Te Verde","u":"und","s":54.0,"m":25.0},{"n":"Filtrante Anis","u":"und","s":53.0,"m":25.0},{"n":"Filtrante Muña","u":"und","s":48.0,"m":25.0},{"n":"Mousse de Chocolate","u":"und","s":0.0,"m":3.0},{"n":"Pastel de Acelga","u":"und","s":0.0,"m":6.0},{"n":"Blueberry","u":"kg","s":0.68,"m":0.3}],"prod":[{"n":"Americano","c":"Bebidas","p":5.0,"r":[["Café",20],["Agua",290],["Vaso 8oz",1]]},{"n":"Capuccino","c":"Bebidas","p":6.0,"r":[["Café",11],["Agua",70],["Leche",200],["Vaso 8oz",1]]},{"n":"Espresso","c":"Bebidas","p":4.0,"r":[["Café",20],["Agua",90],["Vaso 4oz",1]]},{"n":"Latte","c":"Bebidas","p":6.0,"r":[["Café",11],["Agua",70],["Leche",260],["Vaso 9oz",1]]},{"n":"Flat White","c":"Bebidas","p":7.0,"r":[["Café",20],["Agua",90],["Leche",200],["Vaso 8oz",1]]},{"n":"Mocaccino","c":"Bebidas","p":7.0,"r":[["Café",20],["Agua",90],["Leche",200],["Chocolate",7],["Vaso 8oz",1]]},{"n":"Chocolate","c":"Bebidas","p":7.0,"r":[["Leche",230],["Chocolate",15],["Vaso 8oz",1]]},{"n":"Matcha Latte","c":"Bebidas","p":8.0,"r":[["Leche",200],["Matcha",1],["Vaso 8oz",1],["Agua",50]]},{"n":"Ice Coffee","c":"Bebidas","p":5.0,"r":[["Café",20],["Agua",240],["Hielo",8],["Vaso 12oz plastico",1]]},{"n":"Orange Coffee","c":"Bebidas","p":6.0,"r":[["Café",20],["Agua",90],["Hielo",8],["Naranja",150],["Vaso 12oz plastico",1]]},{"n":"Ice Latte","c":"Bebidas","p":6.0,"r":[["Café",20],["Agua",90],["Hielo",9],["Leche",150],["Vaso 12oz plastico",1]]},{"n":"Ice Matcha","c":"Bebidas","p":8.0,"r":[["Hielo",7],["Leche",200],["Matcha",1],["Vaso 12oz plastico",1],["Agua",50]]},{"n":"Frappuccino","c":"Bebidas","p":8.0,"r":[["Hielo",8],["Helado",25],["Café Inst.",7],["Leche",148],["Azucar",22],["Vaso 12oz plastico",1]]},{"n":"Moca Frappé","c":"Bebidas","p":8.0,"r":[["Hielo",8],["Helado",25],["Café Inst.",4],["Leche",148],["Azucar",22],["Cocoa",7],["Vaso 12oz plastico",1]]},{"n":"Afogatto","c":"Bebidas","p":5.0,"r":[["Café",20],["Agua",90],["Helado",50],["Vaso 9oz plástico",1]]},{"n":"Empanada Mixta","c":"Salados","p":3.5,"r":[["Empanada Mixta",1]]},{"n":"Vaso 9oz","c":"Complementos","p":0.5,"r":[["Vaso 9oz",1]]},{"n":"CheeseCake de Arándanos","c":"Postres","p":7.0,"r":[["CheeseCake de Arándanos",1]]},{"n":"CheeseCake de Maracuyá","c":"Postres","p":7.0,"r":[["CheeseCake de Maracuyá",1]]},{"n":"CheeseCake de Fresa","c":"Postres","p":7.0,"r":[["Cheesecake de Fresa",1]]},{"n":"Tiramisú","c":"Postres","p":8.0,"r":[["Tiramisú",1]]},{"n":"Torta de Chocolate","c":"Postres","p":7.0,"r":[["Torta de Chocolate",1]]},{"n":"Torta de Zanahoria","c":"Postres","p":7.0,"r":[["Torta de Zanahoria",1]]},{"n":"Brioche de Chocolate","c":"Postres","p":2.5,"r":[["Brioche de Chocolate",1]]},{"n":"Empanada de Pollo","c":"Salados","p":4.0,"r":[["Empanada de Pollo",1]]},{"n":"Empanada de Carne","c":"Salados","p":4.0,"r":[["Empanada de Carne",1]]},{"n":"Pie de Manzana","c":"Postres","p":4.0,"r":[["Pie de Manzana",1]]},{"n":"Pie de Limon","c":"Postres","p":5.0,"r":[["Pie de Limon",1]]},{"n":"Triple","c":"Salados","p":6.0,"r":[["Triple",1]]},{"n":"Croissant con Pollo","c":"Salados","p":5.0,"r":[["Croissant con pollo",1]]},{"n":"Keke de Naranja","c":"Postres","p":2.5,"r":[["Keke de Naranja",1]]},{"n":"Croissant con Chocolate","c":"Salados","p":4.0,"r":[["Croissant con Chocolate",1]]},{"n":"Croissant con Queso","c":"Salados","p":4.0,"r":[["Croissant con Queso",1]]},{"n":"Filtro de Papel","c":"Complementos","p":0.5,"r":[["Filtro de Papel",1]]},{"n":"Leche de Almendra","c":"Complementos","p":1.0,"r":[["Leche de Almendra",180]]},{"n":"Chantilly","c":"Complementos","p":1.0,"r":[["Chantilly",1]]},{"n":"Te Canela Clavo","c":"Bebidas","p":2.5,"r":[["Filtrante Te Canela Clavo",2],["Agua",240],["Vaso 8oz",1]]},{"n":"Hierva Luisa","c":"Bebidas","p":2.5,"r":[["Filtrante Hierva Luisa",2],["Agua",240],["Vaso 8oz",1]]},{"n":"Manzanilla","c":"Bebidas","p":2.5,"r":[["Filtrante Manzanilla",2],["Agua",240],["Vaso 8oz",1]]},{"n":"Te Verde","c":"Bebidas","p":2.5,"r":[["Filtrante Te Verde",2],["Agua",240],["Vaso 8oz",1]]},{"n":"Anis","c":"Bebidas","p":2.5,"r":[["Filtrante Anis",2],["Agua",240],["Vaso 8oz",1]]},{"n":"Muña","c":"Bebidas","p":2.5,"r":[["Filtrante Muña",2],["Agua",240],["Vaso 8oz",1]]},{"n":"Cortado","c":"Bebidas","p":4.0,"r":[["Café",20],["Agua",20],["Leche",30]]},{"n":"Metodo","c":"Bebidas","p":8.0,"r":[["Café",20],["Agua",240],["Filtro de Papel",1],["Vaso 8oz",1]]},{"n":"Mousse de Chocolate","c":"Postres","p":5.0,"r":[["Mousse de Chocolate",1]]},{"n":"Pastel de Acelga","c":"Salados","p":6.0,"r":[["Pastel de Acelga",1]]},{"n":"Café en Grano 50gr.","c":"Complementos","p":5.0,"r":[["Café",50]]},{"n":"Ice Matcha Blueberry","c":"Bebidas","p":10.0,"r":[["Leche",120],["Hielo",7],["Matcha",1],["Blueberry",40],["Vaso 12oz plastico",1],["Agua",50]]}]};
+async function importarCatalogo(){const L=[];
+ CATALOGO.cats.forEach(n=>{if(!S.categorias.some(c=>c.nombre==n))L.push({c:"categorias",d:{nombre:n}})});
+ SEDES.forEach(sede=>{CATALOGO.ins.forEach(i=>{if(!insu(i.n,sede))L.push({c:"insumos",d:{sede,nombre:i.n,unidad:i.u,stock:i.s,min:i.m,costo:0}})});
+  CATALOGO.prod.forEach(p=>{if(!S.productos.some(x=>x.sede==sede&&x.nombre.toLowerCase()==p.n.toLowerCase()))L.push({c:"productos",d:{sede,nombre:p.n,cat:p.c,precio:p.p,receta:p.r.map(([n,c])=>({n,c})),fav:"No",foto:"",stock:0,min:0}})})});
+ if(!L.length)return toast("El catálogo ya está cargado");
+ const ni=L.filter(x=>x.c=="insumos").length,np=L.filter(x=>x.c=="productos").length;
+ if(!confirm("Se cargarán "+ni+" insumos y "+np+" productos con receta en "+SEDES.join(" y ")+" (los que ya existen no se repiten). ¿Continuar?"))return;
+ toast("Importando, espera unos segundos...");try{await D.lote(L);log("Importó catálogo",ni+" insumos, "+np+" productos");toast("Catálogo importado: "+ni+" insumos y "+np+" productos")}catch(x){toast("No se pudo importar: "+(x.message||x))}}
+
+boot();
+</script></body></html>
